@@ -5,6 +5,8 @@ import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { PlayerService } from '../computer-mode/player';
+
 
 @Component({
   selector: 'app-chess-username-dialog',
@@ -18,20 +20,21 @@ import { MatButtonModule } from '@angular/material/button';
     MatButtonModule
   ],
   template: `
-    <h2 mat-dialog-title>Enter Chess.com Username</h2>
+    <h2 mat-dialog-title>Enter Your Nickname</h2>
     <mat-dialog-content>
       <form [formGroup]="chessUsernameForm" (ngSubmit)="onSubmit()">
         <mat-form-field appearance="outline">
-          <mat-label>Chess.com Username</mat-label>
+          <mat-label>Your Nickname</mat-label>
           <input 
             matInput 
-            formControlName="username" 
-            placeholder="Enter your Chess.com username"
+            formControlName="nickname" 
+            placeholder="Enter your nickname"
           >
-          <mat-error *ngIf="chessUsernameForm.get('username')?.invalid">
-            Username is required
+          <mat-error *ngIf="chessUsernameForm.get('nickname')?.invalid">
+            Nickname is required
           </mat-error>
         </mat-form-field>
+        
         <div class="button-container">
           <button 
             mat-raised-button 
@@ -48,6 +51,7 @@ import { MatButtonModule } from '@angular/material/button';
   styles: [`
     mat-form-field {
       width: 100%;
+      margin-bottom: 16px;
     }
     .button-container {
       display: flex;
@@ -62,21 +66,23 @@ export class ChessUsernameDialogComponent {
   constructor(
     private fb: FormBuilder,
     private dialogRef: MatDialogRef<ChessUsernameDialogComponent>,
+    private playerService: PlayerService,
     @Inject(MAT_DIALOG_DATA) public data: { 
-      opponent: 'friend' | 'computer', 
+      opponent: 'friend' | 'computer',
       stockfishStrength: number 
     }
   ) {
     this.chessUsernameForm = this.fb.group({
-      username: ['', [Validators.required, Validators.minLength(3)]]
+      nickname: ['', [Validators.required, Validators.minLength(2)]]
     });
   }
 
   onSubmit() {
     if (this.chessUsernameForm.valid) {
-      const username = this.chessUsernameForm.get('username')?.value;
+      const formValue = this.chessUsernameForm.value;
+      this.playerService.setNickname(formValue.nickname);
       this.dialogRef.close({
-        username,
+        nickname: formValue.nickname,
         opponent: this.data.opponent,
         stockfishStrength: this.data.stockfishStrength
       });

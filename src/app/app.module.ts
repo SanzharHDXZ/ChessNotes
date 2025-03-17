@@ -13,7 +13,7 @@ import { PlayAgainstFriendDialogComponent } from "./modules/nav-menu/play-agains
 import { PlayOptionsDialogComponent } from "./modules/nav-menu/play-options-dialog.component";
 import { PlayAgainstComputerDialogComponent } from "./modules/play-against-computer-dialog/play-against-computer-dialog.component";
 import { AppRoutingModule } from "./routes/app-routing.module";
-import { MatDialogModule } from "@angular/material/dialog";
+import { MatDialog, MatDialogModule } from "@angular/material/dialog";
 import { MatButtonModule } from "@angular/material/button";
 import { MatMenuModule } from "@angular/material/menu";
 import { MatIconModule } from "@angular/material/icon";
@@ -23,6 +23,8 @@ import { AuthDialogComponent } from "./modules/nav-menu/auth-dialog.component";
 import { GeminiChatService } from "./modules/chess-chat/gemini-chat.service";
 import { ChatComponent } from "./modules/nav-menu/chat.component";
 import { ProfileMenuComponent } from "./modules/nav-menu/profile-menu";
+import { PlayerService } from "./modules/computer-mode/player";
+
 
 
 
@@ -33,7 +35,7 @@ import { ProfileMenuComponent } from "./modules/nav-menu/profile-menu";
     AppComponent,
     ChessBoardComponent,
     ComputerModeComponent,
-    HomeComponent,
+    HomeComponent
   ],
   imports: [
     BrowserModule,
@@ -54,9 +56,8 @@ import { ProfileMenuComponent } from "./modules/nav-menu/profile-menu";
     MatFormFieldModule,
     MatInputModule,
     AuthDialogComponent,
-    ChatComponent,
     ProfileMenuComponent,
-    
+    ChatComponent
   ],
   providers: [GeminiChatService],
   bootstrap: [AppComponent]

@@ -152,12 +152,17 @@
     flex-direction: row-reverse;
     margin-top: -35px;
     margin-right: -150px;
+    max-width: 200px; /* Add max width */
 }
 
 .player-nickname1 {
     font-weight: 600;
     font-size: 16px;
     color: white;
+    max-width: 150px; /* Limit the width */
+    overflow: hidden;
+    text-overflow: ellipsis; /* Add ellipsis (...) for overflow */
+    white-space: nowrap; /* Prevent wrapping to new line */
 }
 
 .player-flag1 {

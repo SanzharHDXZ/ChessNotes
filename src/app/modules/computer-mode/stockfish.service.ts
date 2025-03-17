@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ChessMove, ComputerConfiguration, StockfishQueryParams, StockfishResponse, stockfishLevels } from './models';
-import { BehaviorSubject, Observable, of, switchMap } from 'rxjs';
+import { BehaviorSubject, Observable, of, switchMap, delay } from 'rxjs';
 import { Color, FENChar } from 'src/app/chess-logic/models';
 
 @Injectable({
@@ -48,7 +48,7 @@ export class StockfishService {
       .pipe(
         switchMap(response => {
           const bestMove: string = response.bestmove.split(" ")[1];
-          return of(this.moveFromStockfishString(bestMove));
+          return of(this.moveFromStockfishString(bestMove)).pipe(delay(2000)); // Задержка в 2 секунды
         })
       )
   }
