@@ -22,7 +22,22 @@
             "tsConfig": "tsconfig.app.json",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              {
+                "glob": "ort.wasm.min.mjs",
+                "input": "node_modules/onnxruntime-web/dist",
+                "output": "assets/ort"
+              },
+              {
+                "glob": "ort-wasm-simd-threaded.mjs",
+                "input": "node_modules/onnxruntime-web/dist",
+                "output": "assets/ort"
+              },
+              {
+                "glob": "ort-wasm-simd-threaded.wasm",
+                "input": "node_modules/onnxruntime-web/dist",
+                "output": "assets/ort"
+              }
             ],
             "styles": [
               "@angular/material/prebuilt-themes/purple-green.css",
@@ -85,7 +100,22 @@
             "tsConfig": "tsconfig.spec.json",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              {
+                "glob": "ort.wasm.min.mjs",
+                "input": "node_modules/onnxruntime-web/dist",
+                "output": "assets/ort"
+              },
+              {
+                "glob": "ort-wasm-simd-threaded.mjs",
+                "input": "node_modules/onnxruntime-web/dist",
+                "output": "assets/ort"
+              },
+              {
+                "glob": "ort-wasm-simd-threaded.wasm",
+                "input": "node_modules/onnxruntime-web/dist",
+                "output": "assets/ort"
+              }
             ],
             "styles": [
               "@angular/material/prebuilt-themes/purple-green.css",

@@ -74,6 +74,7 @@
           <span class="muted">{{ count(opponent.games) }}</span>
         </div>
         <div class="actions" *ngIf="confirmingDeleteId !== opponent.id">
+          <button type="button" class="primary" [attr.aria-expanded]="isOpen(opponent.id, 'play')" (click)="toggle(opponent.id, 'play')">Play</button>
           <button type="button" [attr.aria-expanded]="isOpen(opponent.id, 'profile')" (click)="toggle(opponent.id, 'profile')">
             {{ isOpen(opponent.id, 'profile') ? 'Hide profile' : 'Show profile' }}
           </button>
@@ -88,6 +89,25 @@
           <button type="button" (click)="confirmingDeleteId = null">Keep</button>
         </div>
       </div>
+
+      <form class="play" *ngIf="isOpen(opponent.id, 'play')" (ngSubmit)="play(opponent.id)">
+        <fieldset>
+          <legend>You play</legend>
+          <label><input type="radio" name="color" value="white" [(ngModel)]="playColor"> White</label>
+          <label><input type="radio" name="color" value="black" [(ngModel)]="playColor"> Black</label>
+        </fieldset>
+        <label class="field-label" for="play-rating">Bot rating</label>
+        <input id="play-rating" name="rating" type="number" step="50" required
+          [min]="minRating" [max]="maxRating" [(ngModel)]="playRating">
+        <p class="muted">
+          {{ ratingKnown ? 'Taken from the saved games.' : 'The saved games have no ratings, so set one.' }}
+          From {{ minRating }} to {{ maxRating }}, on the Lichess scale, which often runs higher than FIDE.
+        </p>
+        <div class="actions">
+          <button type="submit" class="primary" [disabled]="!canPlay">Start game</button>
+          <span class="muted">The first game downloads Maia, up to 26 MB.</span>
+        </div>
+      </form>
 
       <app-opponent-profile *ngIf="isOpen(opponent.id, 'profile')" [games]="openGames"></app-opponent-profile>
 

@@ -1,0 +1,38 @@
+<main>
+  <section class="bar">
+    <ng-container *ngIf="notFound; else game">
+      <h1>Opponent not found</h1>
+      <p>This opponent is not saved in this browser. <a routerLink="/opponents">Back to opponents</a></p>
+    </ng-container>
+
+    <ng-template #game>
+      <div class="heading">
+        <div>
+          <h1>{{ name || 'Opponent' }}</h1>
+          <p class="muted" *ngIf="name">You play {{ playerSide }}. Bot rating {{ rating }}.</p>
+        </div>
+        <div class="actions">
+          <button type="button" *ngIf="bot" (click)="newGame()">New game</button>
+          <a routerLink="/opponents">Back to opponents</a>
+        </div>
+      </div>
+
+      <p role="alert" class="error" *ngIf="error">
+        {{ error }}
+        <button type="button" (click)="moveFailed ? retryMove() : retryLoading()">Try again</button>
+      </p>
+      <p role="status" class="status" *ngIf="!error">{{ status || lastMove || (bot ? 'Your move.' : '') }}</p>
+    </ng-template>
+  </section>
+
+  <ng-container *ngIf="bot">
+    <app-opponent-board *ngFor="let game of games" [bot]="bot" [botColor]="botColor"
+      (thinking)="onThinking($event)" (played)="onPlayed($event)" (failed)="onFailed($event)"></app-opponent-board>
+  </ng-container>
+
+  <p class="credit muted">
+    New positions are played by <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a>.
+    ChessNotes and Maia-3 are open source under AGPL-3.0:
+    <a href="https://github.com/SanzharHDXZ/ChessNotes" target="_blank" rel="noopener">source code</a>.
+  </p>
+</main>

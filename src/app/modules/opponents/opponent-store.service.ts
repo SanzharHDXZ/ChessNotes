@@ -38,6 +38,11 @@ function committed(transaction: IDBTransaction): Promise<void> {
   });
 }
 
+/** crypto.randomUUID is missing on plain http, which is how a phone opens a local test server. */
+function newId(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 /** Keeps opponents and their games in this browser (IndexedDB). */
 @Injectable({ providedIn: 'root' })
 export class OpponentStore {
@@ -71,7 +76,7 @@ export class OpponentStore {
     const gameStore = transaction.objectStore('games');
     const existing = (await done<Opponent[]>(opponents.getAll())).find(o => nameKey(o.name) === nameKey(name));
     const opponent: Opponent = {
-      id: existing?.id ?? crypto.randomUUID(),
+      id: existing?.id ?? newId(),
       name: existing?.name ?? name.trim(),
       aliases: [...new Set([...(existing?.aliases ?? []), ...aliases])]
     };

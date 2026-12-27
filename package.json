@@ -9,6 +9,7 @@
     "test": "ng test"
   },
   "private": true,
+  "license": "AGPL-3.0-only",
   "dependencies": {
     "@angular/animations": "^16.2.0",
     "@angular/cdk": "^16.2.14",
@@ -26,6 +27,7 @@
     "chess.js": "1.4.0",
     "dotenv": "^16.4.7",
     "firebase": "^11.5.0",
+    "onnxruntime-web": "1.31.1",
     "rxjs": "~7.8.0",
     "ts-node": "^10.9.2",
     "tslib": "^2.3.0",

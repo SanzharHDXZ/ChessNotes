@@ -71,6 +71,13 @@ For a full guide, check out the [video tutorial](https://www.youtube.com/watch?v
 
 ---
 
+## License
+ChessNotes is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+Games against saved opponents use [Maia-3](https://github.com/CSSLab/maia3) by CSSLab, University of Toronto, also under AGPL-3.0. See [src/assets/maia/README.md](src/assets/maia/README.md) for the exact file and its source.
+
+---
+
 ## Contact
 For questions or contributions, feel free to reach out at **serikkhansanzharkz@gmail.com**.
 

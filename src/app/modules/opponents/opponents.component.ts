@@ -1,6 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { estimateRating } from './bot';
+import { MAX_RATING, MIN_RATING } from './maia.service';
+import { DEFAULT_RATING } from './opponent-game.component';
 import { OpponentProfileComponent } from './opponent-profile.component';
 import { OpponentStore, OpponentSummary, StoredGame } from './opponent-store.service';
 import { OpponentGame, PgnImport, PlayerOption, decodePgn, importPgn, listPlayers, nameKey, pickOpponentGames } from './pgn-import';
@@ -12,6 +16,8 @@ const GAMES_SHOWN = 100;
 /** Unnamed sides must not be remembered: they are a different person in every file. */
 const isNamed = (key: string) => !key.startsWith('?');
 
+type View = 'play' | 'profile' | 'games';
+
 @Component({
   selector: 'app-opponents',
   standalone: true,
@@ -21,10 +27,15 @@ const isNamed = (key: string) => !key.startsWith('?');
 })
 export class OpponentsComponent implements OnInit {
   readonly gamesShown = GAMES_SHOWN;
+  readonly minRating = MIN_RATING;
+  readonly maxRating = MAX_RATING;
 
   opponents: OpponentSummary[] = [];
   openOpponentId: string | null = null;
-  openView: 'profile' | 'games' = 'profile';
+  openView: View = 'profile';
+  playColor: 'white' | 'black' = 'white';
+  playRating: number | null = DEFAULT_RATING;
+  ratingKnown = false;
   openGames: StoredGame[] = [];
   confirmingDeleteId: string | null = null;
 
@@ -42,7 +53,7 @@ export class OpponentsComponent implements OnInit {
   opponentName = '';
   private nameEdited = false;
 
-  constructor(private store: OpponentStore) {}
+  constructor(private store: OpponentStore, private router: Router) {}
 
   async ngOnInit(): Promise<void> {
     await this.attempt('Could not open the saved opponents. Private browsing may block storage.', () => this.refresh());
@@ -137,11 +148,22 @@ export class OpponentsComponent implements OnInit {
     this.showAllPlayers = false;
   }
 
-  isOpen(opponentId: string, view: 'profile' | 'games'): boolean {
+  get canPlay(): boolean {
+    return this.playRating !== null && this.playRating >= MIN_RATING && this.playRating <= MAX_RATING;
+  }
+
+  play(opponentId: string): void {
+    if (!this.canPlay) return;
+    void this.router.navigate(['/play-opponent'], {
+      queryParams: { opponent: opponentId, color: this.playColor, rating: this.playRating }
+    });
+  }
+
+  isOpen(opponentId: string, view: View): boolean {
     return this.openOpponentId === opponentId && this.openView === view;
   }
 
-  async toggle(opponentId: string, view: 'profile' | 'games'): Promise<void> {
+  async toggle(opponentId: string, view: View): Promise<void> {
     if (this.isOpen(opponentId, view)) {
       this.openOpponentId = null;
       return;
@@ -150,6 +172,9 @@ export class OpponentsComponent implements OnInit {
       this.openGames = await this.store.games(opponentId);
       this.openOpponentId = opponentId;
       this.openView = view;
+      const rating = estimateRating(this.openGames);
+      this.ratingKnown = rating !== undefined;
+      this.playRating = Math.min(MAX_RATING, Math.max(MIN_RATING, rating ?? DEFAULT_RATING));
     });
   }
 
