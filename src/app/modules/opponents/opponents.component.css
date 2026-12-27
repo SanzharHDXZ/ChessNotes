@@ -54,7 +54,7 @@ h3 { font-size: 1.05rem; overflow-wrap: anywhere; }
 
 .field-label { display: block; margin: 1.25rem 0 0.35rem; }
 
-textarea, input[type="text"], input[type="number"] {
+textarea, select, input[type="text"], input[type="number"] {
   width: 100%;
   background: #121212;
   color: #f5f5f5;
@@ -63,6 +63,10 @@ textarea, input[type="text"], input[type="number"] {
   padding: 0.65rem 0.75rem;
   font: inherit;
 }
+
+.site-form { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #2d2d2d; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.9rem; margin-bottom: 1rem; }
+.fields label { display: flex; flex-direction: column; gap: 0.35rem; }
 
 textarea { resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9rem; }
 
@@ -87,7 +91,7 @@ button.danger { background: #a83232; border-color: #a83232; }
 button.danger:hover { background: #8a2828; }
 button.link { background: none; border: none; color: #6cb2ff; padding: 0.35rem 0; }
 
-:is(button, textarea, input):focus-visible { outline: 2px solid #4da3ff; outline-offset: 2px; }
+:is(button, textarea, select, input):focus-visible { outline: 2px solid #4da3ff; outline-offset: 2px; }
 
 fieldset { border: none; margin-top: 1.25rem; }
 legend { font-weight: 500; }

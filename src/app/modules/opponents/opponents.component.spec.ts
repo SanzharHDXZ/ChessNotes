@@ -32,6 +32,41 @@ describe('OpponentsComponent', () => {
     expect(component.gamesAsWhite).toBe(1);
   });
 
+  describe('from a site', () => {
+    const games = (...pairs: [string, string][]) =>
+      pairs.map(([white, black], i) => `[Event "x"]\n[White "${white}"]\n[Black "${black}"]\n[Date "2026.01.0${i + 1}"]\n\n1. e4 *`).join('\n\n');
+
+    beforeEach(() => {
+      component.site = 'lichess';
+      component.username = 'https://lichess.org/@/Zed';
+    });
+
+    it('ticks the downloaded player even when a saved opponent is in the games', async () => {
+      spyOn(globalThis, 'fetch').and.resolveTo(new Response(games(['Zed', 'K, A.'], ['K, A.', 'zed'])));
+      await component.readFromSite();
+      expect([...component.selectedKeys]).toEqual(['zed']);
+      expect(component.opponentName).toBe('Zed');
+      expect(component.selectedGames).toHaveSize(2);
+    });
+
+    it('says when there are no games', async () => {
+      spyOn(globalThis, 'fetch').and.resolveTo(new Response(''));
+      await component.readFromSite();
+      expect(component.error).toBe('Zed has no rated games of this kind on Lichess.');
+      expect(component.review).toBeNull();
+    });
+
+    it('returns quietly to the form when cancelled', async () => {
+      spyOn(globalThis, 'fetch').and.callFake((_, init) => new Promise((_resolve, reject) =>
+        init!.signal!.addEventListener('abort', () => reject(new DOMException('', 'AbortError')))));
+      const reading = component.readFromSite();
+      expect(component.progress).toContain('Lichess');
+      component.download!.abort();
+      await reading;
+      expect([component.error, component.progress, component.download]).toEqual(['', null, null]);
+    });
+  });
+
   it('keeps the review open when saving fails', async () => {
     spyOn(console, 'error');
     store.save.and.rejectWith(new Error('full'));

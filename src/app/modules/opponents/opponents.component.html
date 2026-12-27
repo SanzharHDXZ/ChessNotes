@@ -6,6 +6,42 @@
   <p class="notice" role="status" *ngIf="message">{{ message }}</p>
 
   <section class="card" *ngIf="!review">
+    <form class="site-form" (ngSubmit)="readFromSite()">
+      <h2>From Chess.com or Lichess</h2>
+      <div class="fields">
+        <label>Site
+          <select name="site" [(ngModel)]="site" [disabled]="!!progress">
+            <option value="chesscom">Chess.com</option>
+            <option value="lichess">Lichess</option>
+          </select>
+        </label>
+        <label>Nickname
+          <input type="text" name="username" [(ngModel)]="username" [disabled]="!!progress"
+            autocomplete="off" autocapitalize="none" spellcheck="false">
+        </label>
+        <label>Speed
+          <select name="speed" [(ngModel)]="speed" [disabled]="!!progress">
+            <option value="blitz-rapid">Blitz and rapid</option>
+            <option value="rapid">Rapid</option>
+            <option value="blitz">Blitz</option>
+            <option value="bullet">Bullet</option>
+            <option value="any">All speeds</option>
+          </select>
+        </label>
+        <label>Latest rated games
+          <select name="limit" [(ngModel)]="limit" [disabled]="!!progress">
+            <option *ngFor="let size of [50, 100, 200, 500]" [ngValue]="size">{{ size }}</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary" [disabled]="!username.trim() || !!progress">Get games</button>
+        <button type="button" *ngIf="download" (click)="download.abort()">Cancel</button>
+        <span role="status" *ngIf="progress">{{ progress }}</span>
+      </div>
+    </form>
+
+    <h2>From PGN</h2>
     <label class="drop" [class.dragging]="isDragging"
       (dragover)="onDragOver($event)" (dragleave)="isDragging = false" (drop)="onDrop($event)">
       <input #files type="file" class="file-input" multiple accept=".pgn,.txt" [disabled]="!!progress" (change)="onFilesChosen(files)">
@@ -18,7 +54,6 @@
 
     <div class="actions">
       <button type="button" class="primary" [disabled]="!pgnText.trim() || !!progress" (click)="readText()">Read games</button>
-      <span role="status" *ngIf="progress">{{ progress }}</span>
     </div>
   </section>
 
@@ -48,7 +83,9 @@
       </fieldset>
 
       <label class="field-label" for="opponent-name">Opponent name</label>
-      <input id="opponent-name" type="text" autocomplete="off" [ngModel]="opponentName" (ngModelChange)="onNameInput($event)">
+      <input id="opponent-name" type="text" autocomplete="off" list="saved-names" [ngModel]="opponentName" (ngModelChange)="onNameInput($event)">
+      <datalist id="saved-names"><option *ngFor="let saved of opponents" [value]="saved.name"></option></datalist>
+      <p class="muted" *ngIf="opponents.length && !existingOpponent">To add to someone already saved, enter their saved name.</p>
       <p class="muted" *ngIf="existingOpponent as saved">Games will be added to {{ saved.name }}, who has {{ count(saved.games) }}.</p>
 
       <p class="summary">
@@ -101,7 +138,7 @@
           [min]="minRating" [max]="maxRating" [(ngModel)]="playRating">
         <p class="muted">
           {{ ratingKnown ? 'Taken from the saved games.' : 'The saved games have no ratings, so set one.' }}
-          From {{ minRating }} to {{ maxRating }}, on the Lichess scale, which often runs higher than FIDE.
+          From {{ minRating }} to {{ maxRating }}, on the Lichess scale, which often runs higher than Chess.com and FIDE.
         </p>
         <div class="actions">
           <button type="submit" class="primary" [disabled]="!canPlay">Start game</button>
