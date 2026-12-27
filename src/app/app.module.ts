@@ -29,8 +29,6 @@ import { HomeComponent } from "./modules/nav-menu/home.component";
 import { FirebaseApp, initializeApp, provideFirebaseApp } from "@angular/fire/app";
 import { provideAuth, getAuth } from "@angular/fire/auth";
 import { environment } from "src/environments/environment";
-import { MimicPlayerModeComponent } from "./modules/mimic-move/mimicplayerdialog";
-import { ChessStyleApiService } from "./modules/mimic-move/styleapi.service";
 
 
 
@@ -39,8 +37,7 @@ import { ChessStyleApiService } from "./modules/mimic-move/styleapi.service";
     AppComponent,
     ChessBoardComponent,
     ComputerModeComponent,
-    HomeComponent,
-    MimicPlayerModeComponent
+    HomeComponent
   ],
   imports: [
     BrowserModule,
@@ -68,7 +65,7 @@ import { ChessStyleApiService } from "./modules/mimic-move/styleapi.service";
     ChatComponent,
     BrowserAnimationsModule
   ],
-  providers: [GeminiChatService, ChessStyleApiService],
+  providers: [GeminiChatService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

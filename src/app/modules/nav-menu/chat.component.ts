@@ -2,24 +2,11 @@ import { Component, Input, OnInit, ViewChild, ElementRef, Renderer2, OnDestroy }
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GeminiService} from 'src/app/services/gemini.service';
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
 
 interface ChatMessage {
   text: string;
   sender: 'user' | 'bot' | 'gemini';
   timestamp: Date;
-}
-
-interface PlayerProfile {
-  username?: string;
-  rating?: number;
-  wins?: number;
-  losses?: number;
-  draws?: number;
-  favoriteOpenings?: string[];
-  playStyle?: string;
-  // Add other properties as needed
 }
 
 @Component({
@@ -53,7 +40,6 @@ interface PlayerProfile {
       </div>
       <div class="chat-input">
         <input [(ngModel)]="newMessage" (keyup.enter)="sendMessage()" placeholder="Type a message..." />
-        <button *ngIf="showUsernameInput" (click)="fetchPlayerProfile()" class="profile-btn">Get Profile</button>
         <button (click)="sendMessage()" class="send-btn" [disabled]="!newMessage.trim()">Send</button>
       </div>
       
@@ -235,7 +221,7 @@ interface PlayerProfile {
       box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.15);
     }
 
-    .profile-btn, .send-btn {
+    .send-btn {
       padding: 8px 16px;
       background: #007bff;
       color: white;
@@ -244,10 +230,6 @@ interface PlayerProfile {
       cursor: pointer;
       transition: background 0.2s;
       font-weight: 500;
-    }
-
-    .profile-btn {
-      white-space: nowrap;
     }
 
     .chat-input button:disabled {
@@ -361,7 +343,6 @@ export class ChatComponent implements OnInit, OnDestroy {
   
   messages: ChatMessage[] = [];
   newMessage = '';
-  showUsernameInput = false;
   
   // Size properties
   width = 350;
@@ -382,33 +363,21 @@ export class ChatComponent implements OnInit, OnDestroy {
   private isDragging = false;
   private chatPosition = { right: 20, bottom: 20 };
   
-  private username = 'magnus';
-  private apiKey = environment.firebase.chessStyleApiKey;
-  private baseUrl = 'https://chess-com-play-style-api.onrender.com';
   private globalListeners: (() => void)[] = [];
 
   constructor(
     private geminiService: GeminiService,
-    private http: HttpClient,
     private renderer: Renderer2
   ) {}
 
   ngOnInit(): void {
     const welcomeMessage: ChatMessage = {
-      text: 'Welcome to the Chess Chat! I can help you get information about player profiles.',
+      text: 'Welcome to the Chess Chat! Ask me anything about chess.',
       sender: 'bot',
       timestamp: new Date(),
     };
     this.messages.push(welcomeMessage);
     
-    const instructionMessage: ChatMessage = {
-      text: 'Type a username to see their profile, or just click "Get Profile" to see a default profile.',
-      sender: 'bot',
-      timestamp: new Date(),
-    };
-    this.messages.push(instructionMessage);
-    
-    this.showUsernameInput = true;
   }
   
   ngOnDestroy(): void {
@@ -596,124 +565,8 @@ export class ChatComponent implements OnInit, OnDestroy {
     }
   }
 
-  fetchPlayerProfile(): void {
-    if (this.newMessage.trim()) {
-      this.username = this.newMessage.trim();
-      this.newMessage = '';
-    }
-    
-    const loadingMessage: ChatMessage = {
-      text: `Fetching profile for player: ${this.username}...`,
-      sender: 'bot',
-      timestamp: new Date(),
-    };
-    this.messages.push(loadingMessage);
-    
-    // Scroll to bottom when new message is added
-    this.scrollToBottom();
-
-    // Create headers with API key
-    const headers = new HttpHeaders().set('X-API-Key', this.apiKey);
-
-    // Make the HTTP request with headers
-    this.http.get<PlayerProfile>(
-      `${this.baseUrl}/api/player/style/${this.username}`,
-      { headers: headers }
-    ).subscribe({
-      next: (profile) => {
-        let profileText = `📊 **Player Profile: ${profile.username || this.username}**\n\n`;
-        
-        if (profile.rating !== undefined) {
-          profileText += `Rating: ${profile.rating}\n`;
-        }
-        
-        if (profile.wins !== undefined || profile.losses !== undefined || profile.draws !== undefined) {
-          profileText += `Record: ${profile.wins || 0}W / ${profile.losses || 0}L / ${profile.draws || 0}D\n`;
-        }
-        
-        if (profile.playStyle) {
-          profileText += `Play Style: ${profile.playStyle}\n`;
-        }
-        
-        if (profile.favoriteOpenings && profile.favoriteOpenings.length > 0) {
-          profileText += `Favorite Openings: ${profile.favoriteOpenings.join(', ')}\n`;
-        }
-        
-        const otherProperties = Object.keys(profile).filter(key => 
-          !['username', 'rating', 'wins', 'losses', 'draws', 'favoriteOpenings', 'playStyle'].includes(key)
-        );
-        
-        if (otherProperties.length > 0) {
-          profileText += '\nAdditional Information:\n';
-          otherProperties.forEach(key => {
-            profileText += `${key}: ${JSON.stringify((profile as any)[key])}\n`;
-          });
-        }
-        
-        const profileMessage: ChatMessage = {
-          text: profileText,
-          sender: 'bot',
-          timestamp: new Date(),
-        };
-        this.messages.push(profileMessage);
-        
-        // Scroll to bottom when new profile is received
-        this.scrollToBottom();
-      },
-      error: (error: HttpErrorResponse) => {
-        let errorMsg = `Failed to fetch profile for ${this.username}. `;
-        
-        if (error.status === 401) {
-          errorMsg += `Invalid API key. Please check your API key and try again.`;
-        } else if (error.status === 404) {
-          errorMsg += `Player not found. Please check the username and try again.`;
-        } else if (error.status === 0) {
-          errorMsg += `Please make sure the API is running at ${this.baseUrl} and proxy is configured correctly.`;
-        } else {
-          errorMsg += `Error ${error.status}: ${error.statusText}`;
-        }
-        
-        const errorMessage: ChatMessage = {
-          text: errorMsg,
-          sender: 'bot',
-          timestamp: new Date(),
-        };
-        this.messages.push(errorMessage);
-        
-        // Scroll to bottom when error message is added
-        this.scrollToBottom();
-        
-        console.error('Error details:', error);
-      }
-    });
-  }
-
   sendMessage(): void {
     if (!this.newMessage.trim()) return;
-
-    // If the message looks like a username request
-    if (this.newMessage.toLowerCase().includes('profile') || 
-        this.newMessage.toLowerCase().includes('player') || 
-        this.newMessage.trim().split(' ').length === 1) {
-      
-      // Store the username from the message if it's just a single word
-      if (this.newMessage.trim().split(' ').length === 1) {
-        this.username = this.newMessage.trim();
-      }
-      
-      const userMessage: ChatMessage = {
-        text: this.newMessage,
-        sender: 'user',
-        timestamp: new Date(),
-      };
-      this.messages.push(userMessage);
-      
-      // Scroll to bottom when user message is added
-      this.scrollToBottom();
-      
-      this.fetchPlayerProfile();
-      return;
-    }
 
     // Regular message handling
     const userMessage: ChatMessage = {
