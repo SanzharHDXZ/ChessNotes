@@ -15,10 +15,10 @@ export interface BotMove {
 }
 
 /**
- * How many saved games Maia's opinion is worth. With 1, a move seen once is weighed equally
- * with Maia, and five games outweigh it five to one.
+ * How many saved games Maia's opinion is worth. A move seen once already outweighs Maia four to one.
+ * Of the weights tried on 15 Lichess players, this one best predicted moves in their later games.
  */
-const MAIA_WEIGHT = 1;
+const MAIA_WEIGHT = 0.25;
 /** Maia gives every legal move some chance; rarer ones than this would look like random blunders. */
 const RAREST_MOVE = 0.02;
 const GAMES_PER_CHUNK = 10;
