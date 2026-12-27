@@ -57,8 +57,8 @@ private apiKey = ' '; // Replace with your actual API key
 
 ## Usage
 1. Log into your account.
-2. Enter your Chess.com nickname.
-3. Open the chat.
+2. Open **Opponents** and enter your opponent's Chess.com or Lichess nickname.
+3. Look at their profile, then press **Play**.
 4. Enjoy the game!
 
 For a full guide, check out the [video tutorial](https://www.youtube.com/watch?v=-IBRAcVGVZY).
@@ -68,6 +68,13 @@ For a full guide, check out the [video tutorial](https://www.youtube.com/watch?v
 ## Limitations
 - Requires an active internet connection.
 - Currently supports only single-player mode.
+
+---
+
+## License
+ChessNotes is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+Games against saved opponents use [Maia-3](https://github.com/CSSLab/maia3) by CSSLab, University of Toronto, also under AGPL-3.0. See [src/assets/maia/README.md](src/assets/maia/README.md) for the exact file and its source.
 
 ---
 

@@ -26,7 +26,8 @@ import { ChessUsernameDialogComponent } from './chesscom-username-dialog';
         <div class="nav-items">
           <a routerLink="/home" routerLinkActive="active">Home</a>
           <a (click)="openPlayOptions()" routerLinkActive="active">Play</a>
-          <a (click)="toggleChat()">Chat</a>
+          <a routerLink="/opponents" routerLinkActive="active">Opponents</a>
+          <a *ngIf="chatEnabled" (click)="toggleChat()">Chat</a>
         </div>
 
         <div class="auth-section">
@@ -43,7 +44,7 @@ import { ChessUsernameDialogComponent } from './chesscom-username-dialog';
       </div>
     </nav>
 
-    <app-chat [isOpen]="isChatOpen"></app-chat>
+    <app-chat *ngIf="chatEnabled" [isOpen]="isChatOpen"></app-chat>
     <router-outlet></router-outlet>
   `,
   styleUrls: ['./nav-menu.component.css'],
@@ -61,6 +62,8 @@ export class NavMenuComponent implements OnInit, OnDestroy {
   currentUser$ = this.authService.currentUser$;
   showPlayMenu = false;
   isChatOpen = false;
+  /** The chat needs a Gemini key kept on a server, so it stays hidden until there is one. */
+  readonly chatEnabled: boolean = false;
   private routerSubscription?: Subscription;
 
   constructor(
@@ -106,22 +109,24 @@ export class NavMenuComponent implements OnInit, OnDestroy {
   }
 
   public openPlayOptions(): void {
-    if (!this.authService.isLoggedIn()) {
-      this.openAuthDialog('login');
-      return;
-    }
-
+    //if (!this.authService.isLoggedIn()) {
+      //this.openAuthDialog('login');
+      //return;
+    //}
+  
     const dialogRef = this.dialog.open(ChessUsernameDialogComponent, {
       width: '400px',
       data: { opponent: 'computer', stockfishStrength: 1 }
     });
-
+  
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         this.dialog.open(PlayAgainstComputerDialogComponent, {
+          width: '400px',
           data: { 
-            chessUsername: result.username, 
-            stockfishStrength: 1 
+            // Changed from result.username to result.nickname to be consistent
+            chessUsername: result.nickname, 
+            stockfishStrength: result.stockfishStrength || 1
           }
         });
       }

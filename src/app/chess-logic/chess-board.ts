@@ -10,6 +10,12 @@ import { Queen } from "./pieces/queen";
 import { Rook } from "./pieces/rook";
 
 export class ChessBoard {
+    reset() {
+      throw new Error('Method not implemented.');
+    }
+    getFEN(): string {
+      throw new Error('Method not implemented.');
+    }
     private chessBoard: (Piece | null)[][];
     private readonly chessBoardSize: number = 8;
     private _playerColor = Color.White;
