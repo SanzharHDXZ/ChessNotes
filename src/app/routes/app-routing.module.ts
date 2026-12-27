@@ -16,6 +16,11 @@ const routes: Routes = [
         loadComponent: () => import('../modules/opponents/opponents.component').then(m => m.OpponentsComponent),
         title: 'Opponents'
     },
+    {
+        path: 'play-opponent',
+        loadComponent: () => import('../modules/opponents/opponent-game.component').then(m => m.OpponentGameComponent),
+        title: 'Play opponent'
+    },
     { path: 'computer-mode', component: ComputerModeComponent },
     { path: '**', redirectTo: '' },
     

@@ -1,0 +1,81 @@
+import { TestBed } from '@angular/core/testing';
+import { Color, FENChar } from 'src/app/chess-logic/models';
+import { OpponentBot } from './bot';
+import { MaiaService } from './maia.service';
+import { OpponentBoardComponent } from './opponent-board.component';
+
+describe('OpponentBoardComponent', () => {
+  const maia = new MaiaService();
+  beforeAll(() => maia.load(), 30_000);
+  beforeEach(() => spyOn(HTMLMediaElement.prototype, 'play').and.resolveTo());
+
+  function setUp(botColor: Color, bot = new OpponentBot(new Map(), chess => maia.predict(chess, 1500))) {
+    const board = TestBed.createComponent(OpponentBoardComponent).componentInstance;
+    Object.assign(board, { bot, botColor, pauseMs: 0 });
+    const failures: unknown[] = [];
+    board.failed.subscribe(error => failures.push(error));
+    return { board, failures };
+  }
+
+  const settled = async (board: OpponentBoardComponent, botColor: Color) => {
+    for (let i = 0; i < 400 && board.playerColor === botColor && !board.gameOverMessage; i++) {
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+  };
+
+  /** Plays any move for the person, through the same clicks as the page. */
+  function playAnything(board: OpponentBoardComponent): void {
+    const [from, targets] = [...board.safeSquares][Math.floor(Math.random() * board.safeSquares.size)];
+    const [x, y] = from.split(',').map(Number);
+    const target = targets[Math.floor(Math.random() * targets.length)];
+    board.move(x, y);
+    board.move(target.x, target.y);
+    if (board.isPromotionActive) board.promotePiece(board.playerColor === Color.White ? FENChar.WhiteQueen : FENChar.BlackQueen);
+  }
+
+  for (const botColor of [Color.White, Color.Black]) {
+    it(`plays whole games as ${Color[botColor]} without an illegal move`, async () => {
+      for (let games = 0; games < 3; games++) {
+        const { board, failures } = setUp(botColor);
+        board.ngOnInit();
+        for (let turn = 0; turn < 100 && !board.gameOverMessage; turn++) {
+          await settled(board, botColor);
+          if (board.gameOverMessage) break;
+          expect(board.playerColor).not.toBe(botColor);
+          playAnything(board);
+        }
+        await settled(board, botColor);
+        expect(failures).toEqual([]);
+        expect(board.gameHistory.length).toBeGreaterThan(10);
+        expect(board.gameHistoryPointer).toBe(board.gameHistory.length - 1);
+        board.ngOnDestroy();
+      }
+    }, 60_000);
+  }
+
+  it('does not let the player move the bot\'s pieces or move from an earlier position', async () => {
+    const { board } = setUp(Color.Black);
+    board.ngOnInit();
+    board.move(1, 4);
+    board.move(3, 4);
+    board.move(6, 4);
+    expect(board.isSquareSelected(6, 4)).toBeFalse();
+    await settled(board, Color.Black);
+    board.showPreviousPosition(0);
+    board.move(1, 3);
+    expect(board.isSquareSelected(1, 3)).toBeFalse();
+    board.ngOnDestroy();
+  });
+
+  it('reports a failure and can try again', async () => {
+    const choose = jasmine.createSpy().and.rejectWith(new Error('no model'));
+    const { board, failures } = setUp(Color.White, { choose } as unknown as OpponentBot);
+    board.ngOnInit();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(failures).toHaveSize(1);
+    choose.and.callFake((fen: string) => new OpponentBot(new Map(), chess => maia.predict(chess, 1500)).choose(fen));
+    await board.playBotMove();
+    expect(board.playerColor).toBe(Color.Black);
+    board.ngOnDestroy();
+  });
+});
