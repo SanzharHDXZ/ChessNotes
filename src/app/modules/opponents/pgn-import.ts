@@ -27,6 +27,8 @@ export interface PgnImport {
   games: ParsedGame[];
   skipped: SkippedGame[];
   duplicates: number;
+  /** Games whose players were named only in the title of a Lichess study chapter. */
+  namesFromTitle: number;
 }
 
 export interface PlayerOption {
@@ -132,6 +134,57 @@ export function splitPgn(source: string): string[] {
   return games;
 }
 
+/**
+ * Leaves only the tags and the moves that were played. Analysis is not needed here, and chess.js
+ * rejects some of it, such as the two comments in a row that Lichess writes after a mistake.
+ */
+function withoutAnalysis(pgn: string): string {
+  let kept = '';
+  let depth = 0;
+  for (let i = 0; i < pgn.length; i++) {
+    const char = pgn[i];
+    const tag = char === '[' ? matchAt(TAG, pgn, i) : null;
+    if (tag) {
+      if (!depth) kept += tag[0];
+      i += tag[0].length - 1;
+    } else if (char === '{' || char === ';') {
+      const end = pgn.indexOf(char === '{' ? '}' : '\n', i);
+      // Moves may be lost inside an unclosed comment, so the game must be reported, not cut short.
+      if (end === -1 && char === '{') return pgn;
+      i = end === -1 ? pgn.length : end;
+      kept += ' ';
+    } else if (char === '(') {
+      depth++;
+    } else if (char === ')') {
+      if (!depth--) return pgn;
+      kept += ' ';
+    } else if (!depth) {
+      kept += char;
+    }
+  }
+  return depth ? pgn : kept;
+}
+
+/** Lichess studies have no player tags; people usually title a chapter "White - Black". */
+function namesInTitle(tags: Record<string, string>): [string, string] | undefined {
+  const title = tags['ChapterName']
+    ?? (/\/study\//.test(tags['Site'] ?? '') ? tags['Event']?.replace(/^.*?: /, '') : undefined);
+  if (!title || /\d/.test(title)) return undefined;
+  const spaced = title.split(/\s+(?:vs?\.?|против|[-–—])\s+/i);
+  if (spaced.length === 2 && spaced.every(name => /\p{L}/u.test(name))) return [spaced[0].trim(), spaced[1].trim()];
+  // Without spaces a hyphen may belong to a name or an opening, so both sides must be full names.
+  const tight = title.split(/[-–—]/).map(name => name.trim());
+  return tight.length === 2 && tight.every(name => /\p{L}\s+\p{L}/u.test(name)) ? [tight[0], tight[1]] : undefined;
+}
+
+/** Studies often leave the result tag as "*" and write the real result in the last comment. */
+function readResult(pgn: string, chess: Chess): string {
+  const tagged = chess.getHeaders()['Result'];
+  if (tagged && tagged !== '*') return tagged;
+  const noted = /\{\s*(1-0|0-1|1\/2-1\/2)(?=[\s.}])[^}]*\}\s*\*?\s*$/.exec(pgn)?.[1];
+  return noted ?? (chess.isCheckmate() ? (chess.turn() === 'w' ? '0-1' : '1-0') : '*');
+}
+
 function readTags(pgn: string): Record<string, string> {
   const tags: Record<string, string> = {};
   for (const [, name, value] of pgn.matchAll(new RegExp(TAG.source, 'g'))) {
@@ -150,13 +203,15 @@ function rating(value: string | undefined): number | undefined {
   return parsed > 0 ? parsed : undefined;
 }
 
-function parseGame(pgn: string): ParsedGame | SkippedGame {
+function parseGame(pgn: string): { game: ParsedGame; namesFromTitle: boolean } | SkippedGame {
   const tags = readTags(pgn);
-  const white = known(tags['White']) ?? '';
-  const black = known(tags['Black']) ?? '';
+  let white = known(tags['White']) ?? '';
+  let black = known(tags['Black']) ?? '';
+  const titleNames = white || black ? undefined : namesInTitle(tags);
+  if (titleNames) [white, black] = titleNames;
   const label = white || black
     ? `${white || 'Unnamed'} – ${black || 'Unnamed'}`
-    : pgn.replace(/\s+/g, ' ').slice(0, 40);
+    : known(tags['ChapterName']) ?? known(tags['Event']) ?? pgn.replace(/\s+/g, ' ').slice(0, 40);
 
   const variant = known(tags['Variant']);
   if (variant && !/^(standard|chess|from position)$/i.test(variant)) {
@@ -165,7 +220,7 @@ function parseGame(pgn: string): ParsedGame | SkippedGame {
 
   const chess = new Chess();
   try {
-    chess.loadPgn(pgn);
+    chess.loadPgn(withoutAnalysis(pgn));
   } catch (error) {
     const move = /Invalid move in PGN: (.+)/.exec(error instanceof Error ? error.message : '')?.[1];
     return { label, reason: move ? `Illegal or unreadable move: ${move}` : 'Could not read the moves' };
@@ -174,18 +229,19 @@ function parseGame(pgn: string): ParsedGame | SkippedGame {
   const moves = chess.history();
   if (!moves.length) return { label, reason: 'No moves' };
 
-  return {
+  const game: ParsedGame = {
     white,
     black,
     whiteElo: rating(tags['WhiteElo']),
     blackElo: rating(tags['BlackElo']),
-    result: chess.getHeaders()['Result'] ?? '*',
+    result: readResult(pgn, chess),
     date: known(tags['Date']) ?? known(tags['UTCDate']),
     event: known(tags['Event']),
     timeControl: known(tags['TimeControl']),
     startFen: known(tags['FEN']),
     moves
   };
+  return { game, namesFromTitle: !!titleNames };
 }
 
 /** Treats "Carlsen, Magnus" and "magnus carlsen" as the same player. */
@@ -211,6 +267,7 @@ export async function importPgn(
   const games = new Map<string, ParsedGame>();
   const skipped: SkippedGame[] = [];
   let duplicates = 0;
+  let namesFromTitle = 0;
 
   for (let i = 0; i < chunks.length; i++) {
     if (i % GAMES_PER_CHUNK === 0) {
@@ -222,12 +279,16 @@ export async function importPgn(
       skipped.push(parsed);
       continue;
     }
-    const key = gameKey(parsed);
-    if (games.has(key)) duplicates++;
-    else games.set(key, parsed);
+    const key = gameKey(parsed.game);
+    if (games.has(key)) {
+      duplicates++;
+      continue;
+    }
+    games.set(key, parsed.game);
+    if (parsed.namesFromTitle) namesFromTitle++;
   }
 
-  return { games: [...games.values()], skipped, duplicates };
+  return { games: [...games.values()], skipped, duplicates, namesFromTitle };
 }
 
 /** Everyone who appears in the games, most frequent first. */

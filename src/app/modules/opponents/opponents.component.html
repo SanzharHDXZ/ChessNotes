@@ -61,7 +61,7 @@
     <h2>{{ count(review.games.length) }} read</h2>
     <p class="muted" *ngIf="review.duplicates">{{ count(review.duplicates) }} repeated in the files and counted once.</p>
 
-    <details *ngIf="review.skipped.length">
+    <details *ngIf="review.skipped.length" [open]="!review.games.length">
       <summary>{{ count(review.skipped.length) }} skipped</summary>
       <ul class="skipped">
         <li *ngFor="let game of review.skipped | slice:0:gamesShown">{{ game.label }}: {{ game.reason }}</li>
@@ -72,6 +72,9 @@
       <fieldset>
         <legend>Who is your opponent?</legend>
         <p class="muted">Tick every spelling of the same person.</p>
+        <p *ngIf="review.namesFromTitle">
+          {{ count(review.namesFromTitle) }} had no player names, so they come from the chapter title. The first name is taken as White: check that below.
+        </p>
         <label class="player" *ngFor="let player of visiblePlayers">
           <input type="checkbox" [checked]="selectedKeys.has(player.key)" (change)="togglePlayer(player.key)">
           <span>{{ player.name }}</span>
