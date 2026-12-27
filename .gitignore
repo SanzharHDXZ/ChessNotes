@@ -8,6 +8,7 @@
 
 # ENV variables
 .env
+/src/environments/keys.local.ts
 
 # Node
 /node_modules
