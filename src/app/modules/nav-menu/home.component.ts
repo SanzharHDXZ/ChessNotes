@@ -50,8 +50,8 @@ import { PlayerInfo, ChessPlayerService } from './player.service';
 
         <div class="feature-card">
           <i class="fas fa-brain"></i>
-          <h3>Read about you</h3>
-          <p>A minimalist chat that analyzes players' strengths and weaknesses based on their games.</p>
+          <h3>Know your opponent</h3>
+          <p>See a player's openings, habits and results, based on their own games.</p>
         </div>
 
         <div class="feature-card">

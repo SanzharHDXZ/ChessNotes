@@ -1,16 +1,16 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { environment } from 'src/environments/environment';
+import { of } from 'rxjs';
+import { GeminiService } from 'src/app/services/gemini.service';
 import { ChatComponent } from './chat.component';
 
 describe('ChatComponent', () => {
-  it('sends the configured style API key', () => {
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+  it('sends every message to Gemini, including single words', () => {
+    const generateText = jasmine.createSpy().and.returnValue(of({ candidates: [{ content: { parts: [{ text: 'A gambit.' }] } }] }));
+    TestBed.configureTestingModule({ providers: [{ provide: GeminiService, useValue: { generateText } }] });
     const chat = TestBed.createComponent(ChatComponent).componentInstance;
-    chat.newMessage = 'rival';
-    chat.fetchPlayerProfile();
-    const { request } = TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/player/style/rival'));
-    // Compared without printing, so a failure never puts the key in a log.
-    expect(request.headers.get('X-API-Key') === environment.firebase.chessStyleApiKey).toBeTrue();
+    chat.newMessage = 'player';
+    chat.sendMessage();
+    expect(generateText).toHaveBeenCalledOnceWith('player');
+    expect(chat.messages.map(message => message.text)).toEqual(['player', 'A gambit.']);
   });
 });

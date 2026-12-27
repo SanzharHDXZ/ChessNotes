@@ -27,7 +27,7 @@ import { ChessUsernameDialogComponent } from './chesscom-username-dialog';
           <a routerLink="/home" routerLinkActive="active">Home</a>
           <a (click)="openPlayOptions()" routerLinkActive="active">Play</a>
           <a routerLink="/opponents" routerLinkActive="active">Opponents</a>
-          <a (click)="toggleChat()">Chat</a>
+          <a *ngIf="chatEnabled" (click)="toggleChat()">Chat</a>
         </div>
 
         <div class="auth-section">
@@ -44,7 +44,7 @@ import { ChessUsernameDialogComponent } from './chesscom-username-dialog';
       </div>
     </nav>
 
-    <app-chat [isOpen]="isChatOpen"></app-chat>
+    <app-chat *ngIf="chatEnabled" [isOpen]="isChatOpen"></app-chat>
     <router-outlet></router-outlet>
   `,
   styleUrls: ['./nav-menu.component.css'],
@@ -62,6 +62,8 @@ export class NavMenuComponent implements OnInit, OnDestroy {
   currentUser$ = this.authService.currentUser$;
   showPlayMenu = false;
   isChatOpen = false;
+  /** The chat needs a Gemini key kept on a server, so it stays hidden until there is one. */
+  readonly chatEnabled: boolean = false;
   private routerSubscription?: Subscription;
 
   constructor(

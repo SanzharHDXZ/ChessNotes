@@ -48,9 +48,6 @@ private baseUrl = 'https://generativelanguage.googleapis.com/v1beta';
 private apiKey = ' '; // Replace with your actual API key
 ```
 
-### Configure the Style API Key
-The chat needs a key for the style API. `npm install` creates `src/environments/keys.local.ts`; put your key there. Git ignores that file, so the key stays on your computer. Everything else works without it.
-
 ### Run the Project
 ```sh
  ng serve
@@ -60,8 +57,8 @@ The chat needs a key for the style API. `npm install` creates `src/environments/
 
 ## Usage
 1. Log into your account.
-2. Enter your Chess.com nickname.
-3. Open the chat.
+2. Open **Opponents** and enter your opponent's Chess.com or Lichess nickname.
+3. Look at their profile, then press **Play**.
 4. Enjoy the game!
 
 For a full guide, check out the [video tutorial](https://www.youtube.com/watch?v=-IBRAcVGVZY).
