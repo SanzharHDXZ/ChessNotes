@@ -11,6 +11,11 @@ const routes: Routes = [
     { path: "against-friend", component: ChessBoardComponent, title: "Play against friend" },
     { path: "against-computer", component: ComputerModeComponent, title: "Play against computer" },
     { path: "play-against-style", component: MimicPlayerModeComponent, title: "Play against style" },
+    {
+        path: 'opponents',
+        loadComponent: () => import('../modules/opponents/opponents.component').then(m => m.OpponentsComponent),
+        title: 'Opponents'
+    },
     { path: 'computer-mode', component: ComputerModeComponent },
     { path: '**', redirectTo: '' },
     

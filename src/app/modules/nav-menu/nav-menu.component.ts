@@ -26,6 +26,7 @@ import { ChessUsernameDialogComponent } from './chesscom-username-dialog';
         <div class="nav-items">
           <a routerLink="/home" routerLinkActive="active">Home</a>
           <a (click)="openPlayOptions()" routerLinkActive="active">Play</a>
+          <a routerLink="/opponents" routerLinkActive="active">Opponents</a>
           <a (click)="toggleChat()">Chat</a>
         </div>
 
