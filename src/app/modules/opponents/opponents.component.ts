@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { estimateRating } from './bot';
+import { DownloadError, SITE_NAMES, Site, Speed, downloadGames, readUsername } from './game-download';
 import { MAX_RATING, MIN_RATING } from './maia.service';
 import { DEFAULT_RATING } from './opponent-game.component';
 import { OpponentProfileComponent } from './opponent-profile.component';
@@ -25,7 +26,7 @@ type View = 'play' | 'profile' | 'games';
   templateUrl: './opponents.component.html',
   styleUrls: ['./opponents.component.css']
 })
-export class OpponentsComponent implements OnInit {
+export class OpponentsComponent implements OnInit, OnDestroy {
   readonly gamesShown = GAMES_SHOWN;
   readonly minRating = MIN_RATING;
   readonly maxRating = MAX_RATING;
@@ -38,6 +39,12 @@ export class OpponentsComponent implements OnInit {
   ratingKnown = false;
   openGames: StoredGame[] = [];
   confirmingDeleteId: string | null = null;
+
+  site: Site = 'chesscom';
+  username = '';
+  speed: Speed = 'blitz-rapid';
+  limit = 200;
+  download: AbortController | null = null;
 
   pgnText = '';
   isDragging = false;
@@ -57,6 +64,10 @@ export class OpponentsComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.attempt('Could not open the saved opponents. Private browsing may block storage.', () => this.refresh());
+  }
+
+  ngOnDestroy(): void {
+    this.download?.abort();
   }
 
   get visiblePlayers(): PlayerOption[] {
@@ -110,6 +121,24 @@ export class OpponentsComponent implements OnInit {
     await this.read(async () => this.pgnText);
   }
 
+  async readFromSite(): Promise<void> {
+    if (this.progress || !this.username.trim()) return;
+    const { site, speed, limit } = this;
+    const username = readUsername(this.username);
+    if (!username) {
+      this.message = '';
+      this.error = 'Enter a nickname or a link to a profile.';
+      return;
+    }
+    const download = this.download = new AbortController();
+    await this.read(() => {
+      this.progress = `Asking ${SITE_NAMES[site]}…`;
+      return downloadGames({ site, username, speed, limit }, download.signal, games =>
+        this.progress = `Downloaded ${this.count(games)} of up to ${limit}…`);
+    }, { username, nothingFound: `${username} has no rated games of this kind on ${SITE_NAMES[site]}.` });
+    this.download = null;
+  }
+
   togglePlayer(key: string): void {
     if (!this.selectedKeys.delete(key)) this.selectedKeys.add(key);
     this.updateSelection();
@@ -128,6 +157,7 @@ export class OpponentsComponent implements OnInit {
         await this.store.save(this.opponentName, [...this.selectedKeys].filter(isNamed), this.selectedGames);
       this.closeReview();
       this.pgnText = '';
+      this.username = '';
       this.message = `${this.count(added)} saved for ${opponent.name}.`
         + (alreadySaved ? ` ${this.count(alreadySaved)} already there.` : '');
       this.openOpponentId = null;
@@ -191,31 +221,42 @@ export class OpponentsComponent implements OnInit {
     return `${games} ${games === 1 ? 'game' : 'games'}`;
   }
 
-  private async read(source: () => Promise<string>): Promise<void> {
+  private async read(
+    source: () => Promise<string>,
+    { username, nothingFound = 'No games found. Paste or choose a PGN with at least one move.' }:
+      { username?: string; nothingFound?: string } = {}
+  ): Promise<void> {
     this.closeReview();
     this.progress = 'Reading games…';
     await this.attempt('Could not read these games.', async () => {
-      const result = await importPgn(await source(), (done, total) => {
+      const pgn = await source();
+      this.download = null;
+      const result = await importPgn(pgn, (done, total) => {
         this.progress = `Reading games… ${done} of ${total}`;
       });
       if (!result.games.length && !result.skipped.length) {
-        this.error = 'No games found. Paste or choose a PGN with at least one move.';
+        this.error = nothingFound;
         return;
       }
       this.review = result;
       this.players = listPlayers(result.games);
-      this.preselect();
+      this.preselect(username);
     });
     this.progress = null;
   }
 
-  /** Picks a saved opponent's known names, or the one player who appears most often. */
-  private preselect(): void {
-    const saved = this.opponents.find(o => this.players.some(({ key }) => o.aliases.includes(key)));
+  /** Picks the downloaded player, a saved opponent's known names, or the one player who appears most often. */
+  private preselect(username?: string): void {
+    const downloaded = this.players.find(({ key }) => username && key === nameKey(username));
+    // Someone else saved may also appear in these games, so a download only looks for its own player.
+    const candidates = downloaded ? [downloaded] : this.players;
+    const saved = this.opponents.find(o => candidates.some(({ key }) => o.aliases.includes(key)));
     if (saved) {
       this.players.filter(({ key }) => saved.aliases.includes(key)).forEach(({ key }) => this.selectedKeys.add(key));
       this.opponentName = saved.name;
       this.nameEdited = true;
+    } else if (downloaded) {
+      this.selectedKeys.add(downloaded.key);
     } else if (this.players.length && this.players[0].games > (this.players[1]?.games ?? 0)) {
       this.selectedKeys.add(this.players[0].key);
     }
@@ -239,8 +280,10 @@ export class OpponentsComponent implements OnInit {
     try {
       await action();
     } catch (error) {
+      // Cancelling is the person's own choice, not a failure.
+      if (error instanceof DOMException && error.name === 'AbortError') return;
       console.error(failure, error);
-      this.error = failure;
+      this.error = error instanceof DownloadError ? error.message : failure;
     }
   }
 }
