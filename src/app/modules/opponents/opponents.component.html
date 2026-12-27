@@ -74,8 +74,11 @@
           <span class="muted">{{ count(opponent.games) }}</span>
         </div>
         <div class="actions" *ngIf="confirmingDeleteId !== opponent.id">
-          <button type="button" [attr.aria-expanded]="openOpponentId === opponent.id" (click)="toggleGames(opponent.id)">
-            {{ openOpponentId === opponent.id ? 'Hide games' : 'Show games' }}
+          <button type="button" [attr.aria-expanded]="isOpen(opponent.id, 'profile')" (click)="toggle(opponent.id, 'profile')">
+            {{ isOpen(opponent.id, 'profile') ? 'Hide profile' : 'Show profile' }}
+          </button>
+          <button type="button" [attr.aria-expanded]="isOpen(opponent.id, 'games')" (click)="toggle(opponent.id, 'games')">
+            {{ isOpen(opponent.id, 'games') ? 'Hide games' : 'Show games' }}
           </button>
           <button type="button" (click)="confirmingDeleteId = opponent.id">Delete</button>
         </div>
@@ -86,7 +89,9 @@
         </div>
       </div>
 
-      <ul class="games" *ngIf="openOpponentId === opponent.id">
+      <app-opponent-profile *ngIf="isOpen(opponent.id, 'profile')" [games]="openGames"></app-opponent-profile>
+
+      <ul class="games" *ngIf="isOpen(opponent.id, 'games')">
         <li *ngFor="let game of openGames | slice:0:gamesShown">
           <span class="names">{{ game.white || 'Unnamed' }} – {{ game.black || 'Unnamed' }}</span>
           <span>{{ game.result }}</span>

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { OpponentProfileComponent } from './opponent-profile.component';
 import { OpponentStore, OpponentSummary, StoredGame } from './opponent-store.service';
 import { OpponentGame, PgnImport, PlayerOption, decodePgn, importPgn, listPlayers, nameKey, pickOpponentGames } from './pgn-import';
 
@@ -14,7 +15,7 @@ const isNamed = (key: string) => !key.startsWith('?');
 @Component({
   selector: 'app-opponents',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, OpponentProfileComponent],
   templateUrl: './opponents.component.html',
   styleUrls: ['./opponents.component.css']
 })
@@ -23,6 +24,7 @@ export class OpponentsComponent implements OnInit {
 
   opponents: OpponentSummary[] = [];
   openOpponentId: string | null = null;
+  openView: 'profile' | 'games' = 'profile';
   openGames: StoredGame[] = [];
   confirmingDeleteId: string | null = null;
 
@@ -135,14 +137,19 @@ export class OpponentsComponent implements OnInit {
     this.showAllPlayers = false;
   }
 
-  async toggleGames(opponentId: string): Promise<void> {
-    if (this.openOpponentId === opponentId) {
+  isOpen(opponentId: string, view: 'profile' | 'games'): boolean {
+    return this.openOpponentId === opponentId && this.openView === view;
+  }
+
+  async toggle(opponentId: string, view: 'profile' | 'games'): Promise<void> {
+    if (this.isOpen(opponentId, view)) {
       this.openOpponentId = null;
       return;
     }
     await this.attempt('Could not load the games.', async () => {
       this.openGames = await this.store.games(opponentId);
       this.openOpponentId = opponentId;
+      this.openView = view;
     });
   }
 
