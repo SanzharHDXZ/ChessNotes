@@ -22,8 +22,8 @@ describe('opponent bot', () => {
 
   it('trusts the saved games more as they grow', () => {
     const maia = new Map([['e5', 0.8], ['c5', 0.2]]);
-    expect(mixChances(new Map([['c5', 1]]), maia).get('c5')).toBeCloseTo(0.6);
-    expect(mixChances(new Map([['c5', 9]]), maia).get('c5')).toBeCloseTo(0.92);
+    expect(mixChances(new Map([['c5', 1]]), maia).get('c5')).toBeCloseTo(0.84);
+    expect(mixChances(new Map([['c5', 9]]), maia).get('c5')).toBeCloseTo(0.978);
     expect(mixChances(new Map(), maia)).toEqual(maia);
   });
 

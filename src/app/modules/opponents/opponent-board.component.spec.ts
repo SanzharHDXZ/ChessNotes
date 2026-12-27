@@ -46,7 +46,8 @@ describe('OpponentBoardComponent', () => {
         }
         await settled(board, botColor);
         expect(failures).toEqual([]);
-        expect(board.gameHistory.length).toBeGreaterThan(10);
+        // The random player may be mated early; otherwise all 100 turns must have been played.
+        expect(!!board.gameOverMessage || board.gameHistory.length > 200).toBeTrue();
         expect(board.gameHistoryPointer).toBe(board.gameHistory.length - 1);
         board.ngOnDestroy();
       }
