@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GeminiService} from 'src/app/services/gemini.service';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { environment } from 'src/environments/environment';
 
 interface ChatMessage {
   text: string;
@@ -382,7 +383,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   private chatPosition = { right: 20, bottom: 20 };
   
   private username = 'magnus';
-  private apiKey = '';
+  private apiKey = environment.firebase.chessStyleApiKey;
   private baseUrl = 'https://chess-com-play-style-api.onrender.com';
   private globalListeners: (() => void)[] = [];
 

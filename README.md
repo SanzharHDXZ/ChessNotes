@@ -48,6 +48,9 @@ private baseUrl = 'https://generativelanguage.googleapis.com/v1beta';
 private apiKey = ' '; // Replace with your actual API key
 ```
 
+### Configure the Style API Key
+The chat needs a key for the style API. `npm install` creates `src/environments/keys.local.ts`; put your key there. Git ignores that file, so the key stays on your computer. Everything else works without it.
+
 ### Run the Project
 ```sh
  ng serve
