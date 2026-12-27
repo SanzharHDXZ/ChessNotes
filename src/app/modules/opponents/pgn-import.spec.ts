@@ -50,6 +50,29 @@ describe('PGN import', () => {
     ]);
   });
 
+  it('reads an annotated Lichess study chapter like its plain version', async () => {
+    const tags = '[Event "Club: Ann Bee-Cid Dow"]\n[Result "*"]\n[ChapterName "Ann Bee-Cid Dow"]\n\n';
+    const annotated = `${tags}1. f3 { [%eval -0.7] } 1... e5 { [%eval -0.8] } (1... d5 2. e4 (2. d4 { [%csl Gd6] })) `
+      + '2. g4?? { [%eval #-1] } { Blunder. d4 was best. } (2. d4) 2... Qh4# { 0-1 } *';
+    const result = await importPgn(`${annotated}\n\n${tags}1. f3 e5 2. g4 Qh4# *`);
+    expect(result.games).toEqual([jasmine.objectContaining({
+      white: 'Ann Bee', black: 'Cid Dow', result: '0-1', moves: ['f3', 'e5', 'g4', 'Qh4#']
+    })]);
+    expect([result.duplicates, result.namesFromTitle, result.skipped.length]).toEqual([1, 1, 0]);
+  });
+
+  it('takes names only from titles that look like two players', async () => {
+    const titles = ['Ann vs Bob', 'Иванов – Петров', 'Caro-Kann Defense', 'Chapter 1 - Intro', 'Endgames'];
+    const games = await read(titles.map(title => `[ChapterName "${title}"]\n\n1. e4 *`).join('\n\n'));
+    expect(games.map(g => [g.white, g.black])).toEqual([['Ann', 'Bob'], ['Иванов', 'Петров'], ['', '']]);
+  });
+
+  it('keeps brackets in tags and reports a variation that is never closed', async () => {
+    const result = await importPgn(`${pgn('Ann (USA)', 'B {x}; y')}\n${pgn('C', 'D', '1. e4 (1. d4 d5 1-0')}`);
+    expect(result.games.map(g => [g.white, g.black])).toEqual([['Ann (USA)', 'B {x}; y']]);
+    expect(result.skipped.map(g => g.label)).toEqual(['C – D']);
+  });
+
   it('counts repeated games once', async () => {
     const result = await importPgn(pgn('Carlsen, Magnus', 'B') + pgn('Magnus Carlsen', 'B') + pgn('C', 'B'));
     expect(result.games).toHaveSize(2);
@@ -57,7 +80,7 @@ describe('PGN import', () => {
   });
 
   it('finds nothing in empty text', async () => {
-    expect(await importPgn(' \n ')).toEqual({ games: [], skipped: [], duplicates: 0 });
+    expect(await importPgn(' \n ')).toEqual({ games: [], skipped: [], duplicates: 0, namesFromTitle: 0 });
   });
 
   it('decodes UTF-8 and Windows-1251 names', () => {
