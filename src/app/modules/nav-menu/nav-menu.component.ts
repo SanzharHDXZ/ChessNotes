@@ -106,22 +106,24 @@ export class NavMenuComponent implements OnInit, OnDestroy {
   }
 
   public openPlayOptions(): void {
-    if (!this.authService.isLoggedIn()) {
-      this.openAuthDialog('login');
-      return;
-    }
-
+    //if (!this.authService.isLoggedIn()) {
+      //this.openAuthDialog('login');
+      //return;
+    //}
+  
     const dialogRef = this.dialog.open(ChessUsernameDialogComponent, {
       width: '400px',
       data: { opponent: 'computer', stockfishStrength: 1 }
     });
-
+  
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         this.dialog.open(PlayAgainstComputerDialogComponent, {
+          width: '400px',
           data: { 
-            chessUsername: result.username, 
-            stockfishStrength: 1 
+            // Changed from result.username to result.nickname to be consistent
+            chessUsername: result.nickname, 
+            stockfishStrength: result.stockfishStrength || 1
           }
         });
       }

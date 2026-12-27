@@ -5,6 +5,8 @@ import { SelectedSquare } from './models';
 import { ChessBoardService } from './chess-board.service';
 import { Subscription, filter, fromEvent, tap } from 'rxjs';
 import { FENConverter } from 'src/app/chess-logic/FENConverter';
+import { ChessPlayerService } from '../nav-menu/player.service';
+
 
 @Component({
   selector: 'app-chess-board',
@@ -42,7 +44,17 @@ export class ChessBoardComponent implements OnInit, OnDestroy {
   public flipMode: boolean = false;
   private subscriptions$ = new Subscription();
 
-  constructor(protected chessBoardService: ChessBoardService) { }
+  player1Nickname: string = '';
+  player2Nickname: string = '';
+  player1Photo: string = '';
+  player2Photo: string = '';
+  player1Flag: string = '';
+  player2Flag: string = '';
+
+  constructor(
+    protected chessBoardService: ChessBoardService,
+    public playerService: ChessPlayerService
+  ) { }
 
   public ngOnInit(): void {
     const keyEventSubscription$: Subscription = fromEvent<KeyboardEvent>(document, "keyup")
@@ -68,6 +80,22 @@ export class ChessBoardComponent implements OnInit, OnDestroy {
       .subscribe();
 
     this.subscriptions$.add(keyEventSubscription$);
+    
+    // Subscribe to player info updates
+    const player1Subscription = this.playerService.player1Info$.subscribe(info => {
+      this.player1Nickname = info.nickname;
+      this.player1Photo = info.avatar;
+      this.player1Flag = info.flag;
+    });
+    
+    const player2Subscription = this.playerService.player2Info$.subscribe(info => {
+      this.player2Nickname = info.nickname;
+      this.player2Photo = info.avatar;
+      this.player2Flag = info.flag;
+    });
+    
+    this.subscriptions$.add(player1Subscription);
+    this.subscriptions$.add(player2Subscription);
   }
 
   public ngOnDestroy(): void {
@@ -214,20 +242,29 @@ export class ChessBoardComponent implements OnInit, OnDestroy {
     moveSound.play();
   }
 
-  player1Nickname: string = '';
-  player2Nickname: string = '';
-  player1Photo: string = '';
-  player2Photo: string = '';
-  player1Flag: string = ''
-
-  // Add methods to update player info
   updatePlayer1Info(nickname: string, photo: string) {
-    this.player1Nickname = nickname;
-    this.player1Photo = photo;
+    this.playerService.updatePlayer1Info({
+      nickname: nickname,
+      avatar: photo
+    });
   }
 
   updatePlayer2Info(nickname: string, photo: string) {
-    this.player2Nickname = nickname;
-    this.player2Photo = photo;
+    this.playerService.updatePlayer2Info({
+      nickname: nickname,
+      avatar: photo
+    });
+  }
+  
+  updatePlayer1Flag(flag: string) {
+    this.playerService.updatePlayer1Info({
+      flag: flag
+    });
+  }
+  
+  updatePlayer2Flag(flag: string) {
+    this.playerService.updatePlayer2Info({
+      flag: flag
+    });
   }
 }
