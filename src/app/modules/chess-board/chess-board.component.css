@@ -1,10 +1,43 @@
+/* Chess layout styles */
+.chess-game-container {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.chess-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+
+.left-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
 .chess-board {
     display: flex;
     justify-content: center;
     flex-direction: column-reverse;
-    width: 560px; /* Увеличил размер */
-    height: 560px; /* Увеличил размер */
-    margin-top: 30px;
+    width: 560px; 
+    height: 560px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease;
+    margin-right: 20px;
 }
 
 .rotated {
@@ -23,36 +56,12 @@
     height: 70px;
     width: 70px;
     cursor: pointer;
-    border: 1px solid white;
-    background-color: white;
-}
-
-
-.game-over-message {
-    color: white;
-}
-
-.promotion-dialog {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 300px;
-    height: 100px;
-}
-
-.promotion-dialog img {
-    height: 70px;
-    cursor: pointer;
-}
-
-.close-promotion-dialog {
-    font-size: 45px;
-    cursor: pointer;
-    color: white;
+    position: relative;
+    transition: all 0.2s ease;
 }
 
 .dark {
-    background-color: #779AAF
+    background-color: #779AAF;
 }
 
 .light {
@@ -60,7 +69,13 @@
 }
 
 .piece {
-    width:60px;
+    width: 60px;
+    height: 60px;
+    transition: transform 0.2s ease;
+}
+
+.piece:hover {
+    transform: scale(1.1);
 }
 
 .selected-square {
@@ -71,17 +86,32 @@
     position: absolute;
     height: 20px;
     width: 20px;
-    background-color: #bbb;
+    background-color: rgba(76, 175, 80, 0.7);
     border-radius: 50%;
     z-index: 100;
+    transform: scale(0);
+    animation: pulse-safe 1.5s infinite;
+}
+
+@keyframes pulse-safe {
+    0% { transform: scale(0.7); opacity: 0.8; }
+    50% { transform: scale(0.9); opacity: 0.6; }
+    100% { transform: scale(0.7); opacity: 0.8; }
 }
 
 .king-in-check {
     box-shadow: inset rgb(179, 21, 0) 0px 0px 40px 0px, inset rgb(163, 11, 0) 0px 0px 40px 0px, inset rgba(0, 0, 0, 1) 0px 0px 36px -24px;
+    animation: pulse-check 1.5s infinite;
+}
+
+@keyframes pulse-check {
+    0% { box-shadow: inset rgba(179, 21, 0, 0.7) 0px 0px 30px 0px; }
+    50% { box-shadow: inset rgba(179, 21, 0, 0.9) 0px 0px 40px 0px; }
+    100% { box-shadow: inset rgba(179, 21, 0, 0.7) 0px 0px 30px 0px; }
 }
 
 .last-move {
-    box-shadow: inset rgb(6, 179, 0) 0px 0px 40px 0px, inset rgb(6, 179, 0)0px 0px 40px 0px, inset rgba(0, 0, 0, 1) 0px 0px 36px -24px;
+    box-shadow: inset rgb(6, 179, 0) 0px 0px 40px 0px, inset rgb(6, 179, 0) 0px 0px 40px 0px, inset rgba(0, 0, 0, 1) 0px 0px 36px -24px;
 }
 
 .promotion-square {
@@ -92,26 +122,31 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 8px;
-    border: 1px solid black;
-    border-radius: 4px;
-    background: black;
+    gap: 0.5rem;
+    padding: 12px 16px;
+    margin: 15px auto;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.3s;
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+    top:20px;
+    right: 1px;
+    position: absolute;
 }
 
 .flip-board-button:hover {
-    background-color: black;
+    background: linear-gradient(135deg, #0056b3, #003d80);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 123, 255, 0.4);
 }
 
 .flip-icon {
     width: 24px;
     height: 24px;
-    fill: currentColor;
-}
-
-/* Optional: Add animation when flipping */
-.flip-icon {
     transition: transform 0.3s ease;
 }
 
@@ -119,22 +154,86 @@
     transform: rotate(180deg);
 }
 
+.game-over-message {
+    color: white;
+    text-align: center;
+    font-size: 1.5rem;
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 8px;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.promotion-dialog {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 320px;
+    padding: 20px;
+    background: rgba(30, 30, 30, 0.95);
+    border-radius: 12px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.promotion-dialog img {
+    height: 70px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.promotion-dialog img:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.1);
+}
+
+.close-promotion-dialog {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 24px;
+    cursor: pointer;
+    color: #b0b0b0;
+    transition: color 0.2s;
+}
+
+.close-promotion-dialog:hover {
+    color: white;
+}
+
+/* Player info styles */
 .player-info-container1 {
     display: flex;
     justify-content: space-between;
     width: 560px;
-    margin-top: 20px;
+    margin: 0 auto 20px;
+    position: relative;
+    flex: 0 0 100%;
 }
 
 .player-card1 {
     display: flex;
-    flex-direction: row-reverse;
     align-items: center;
     gap: 12px;
-    padding: 12px;
-    background-color: #D9E4E8;
-    border-radius: 8px;
+    padding: 12px 16px;
+    background: linear-gradient(to right, #1a1a1a, #2d2d2d);
+    border-radius: 10px;
     width: 260px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    border-left: 3px solid #007bff;
+    transition: all 0.3s ease;
 }
 
 .player-photo1 {
@@ -142,34 +241,119 @@
     height: 48px;
     border-radius: 50%;
     object-fit: cover;
-    background-color: #779AAF;
-    margin-right: -50px;
+    border: 2px solid #007bff;
 }
 
 .player-details1 {
     display: flex;
     flex-direction: column;
-    flex-direction: row-reverse;
-    margin-top: -35px;
-    margin-right: -150px;
-    max-width: 200px; /* Add max width */
+    gap: 5px;
 }
 
 .player-nickname1 {
     font-weight: 600;
     font-size: 16px;
     color: white;
-    max-width: 150px; /* Limit the width */
+    max-width: 150px;
     overflow: hidden;
-    text-overflow: ellipsis; /* Add ellipsis (...) for overflow */
-    white-space: nowrap; /* Prevent wrapping to new line */
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .player-flag1 {
     width: 24px;
-    height: 24px;
+    height: 16px;
     object-fit: cover;
-    background-color: #779AAF;
-    margin-right: -125px;
-    margin-top: -2px;
+    border-radius: 2px;
+}
+
+app-move-list {
+    align-self: flex-start;
+    margin-top: 0;
+}
+
+/* Chat toggle button */
+.chat-toggle-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+    width: 100%;
+}
+
+.chat-toggle-button:hover {
+    background: linear-gradient(135deg, #0056b3, #003d80);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 123, 255, 0.4);
+}
+
+/* Responsive layout */
+@media (max-width: 1200px) {
+    .chess-layout {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .right-panel {
+        flex-direction: row;
+        width: 100%;
+        justify-content: center;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .chess-board {
+        width: 450px;
+        height: 450px;
+    }
+    
+    .square {
+        width: 56.25px;
+        height: 56.25px;
+    }
+    
+    .piece {
+        width: 48px;
+        height: 48px;
+    }
+    
+    .player-info-container1 {
+        width: 450px;
+    }
+    
+    .right-panel {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 576px) {
+    .chess-board {
+        width: 320px;
+        height: 320px;
+    }
+    
+    .square {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .piece {
+        width: 34px;
+        height: 34px;
+    }
+    
+    .player-info-container1 {
+        width: 320px;
+    }
+
 }

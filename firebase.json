@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "chessnotes",
+    "public": "dist/chessnotes",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

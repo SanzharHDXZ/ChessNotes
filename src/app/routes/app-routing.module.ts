@@ -3,15 +3,17 @@ import { RouterModule, Routes } from "@angular/router";
 import { ChessBoardComponent } from "../modules/chess-board/chess-board.component";
 import { ComputerModeComponent } from "../modules/computer-mode/computer-mode.component";
 import { HomeComponent } from '../modules/nav-menu/home.component';
-import { PlayAgainstComponent } from '../modules/play-against-computer-dialog/play-against-computer-dialog.component';
-
+import { MimicPlayerModeComponent } from "../modules/mimic-move/mimicplayerdialog";
 
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: HomeComponent },
-    { path: 'play', component: PlayAgainstComponent },
     { path: "against-friend", component: ChessBoardComponent, title: "Play against friend" },
-    { path: "against-computer", component: ComputerModeComponent, title: "Play against computer" }
+    { path: "against-computer", component: ComputerModeComponent, title: "Play against computer" },
+    { path: "play-against-style", component: MimicPlayerModeComponent, title: "Play against style" },
+    { path: 'computer-mode', component: ComputerModeComponent },
+    { path: '**', redirectTo: '' },
+    
 ];
 
 @NgModule({
