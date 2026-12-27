@@ -1,0 +1,109 @@
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+h1 { font-size: 2rem; line-height: 1.2; }
+h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+h3 { font-size: 1.05rem; overflow-wrap: anywhere; }
+
+.intro { color: #b0b0b0; margin: 0.5rem 0 1.5rem; }
+.muted { color: #a0a0a0; font-size: 0.9rem; }
+
+.card {
+  background: #1e1e1e;
+  border: 1px solid #2d2d2d;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.opponent { margin-bottom: 0.75rem; }
+
+.notice {
+  border: 1px solid #2f6b45;
+  background: #14261b;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.notice.error { border-color: #8a3a3a; background: #2b1717; }
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+  border: 2px dashed #4a4a4a;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.drop:hover, .drop.dragging, .drop:focus-within { border-color: #4da3ff; background: #1a232d; }
+.drop span { color: #a0a0a0; }
+
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.field-label { display: block; margin: 1.25rem 0 0.35rem; }
+
+textarea, input[type="text"] {
+  width: 100%;
+  background: #121212;
+  color: #f5f5f5;
+  border: 1px solid #4a4a4a;
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+}
+
+textarea { resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9rem; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.card > .actions { margin-top: 1rem; }
+
+button {
+  font: inherit;
+  color: #f5f5f5;
+  background: #2d2d2d;
+  border: 1px solid #4a4a4a;
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { background: #3a3a3a; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.primary { background: #0069d9; border-color: #0069d9; }
+button.primary:hover:not(:disabled) { background: #0056b3; }
+button.danger { background: #a83232; border-color: #a83232; }
+button.danger:hover { background: #8a2828; }
+button.link { background: none; border: none; color: #6cb2ff; padding: 0.35rem 0; }
+
+:is(button, textarea, input):focus-visible { outline: 2px solid #4da3ff; outline-offset: 2px; }
+
+fieldset { border: none; margin-top: 1.25rem; }
+legend { font-weight: 500; }
+
+.player { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; cursor: pointer; }
+.player span:first-of-type { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.player input { width: 18px; height: 18px; accent-color: #0069d9; }
+
+.summary { margin-top: 1rem; }
+
+details { margin-top: 0.5rem; }
+summary { cursor: pointer; }
+.skipped { margin: 0.5rem 0 0 1.25rem; color: #b0b0b0; overflow-wrap: anywhere; }
+
+.opponent-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+
+.games { list-style: none; margin-top: 1rem; border-top: 1px solid #2d2d2d; }
+.games li { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0.5rem 0; border-bottom: 1px solid #2d2d2d; }
+.games .names { flex: 1 1 14rem; overflow-wrap: anywhere; }

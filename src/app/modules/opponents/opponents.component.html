@@ -1,0 +1,99 @@
+<main class="page">
+  <h1>Opponents</h1>
+  <p class="intro">Add the games of someone you want to prepare for. One game is enough to start, and you can add more later.</p>
+
+  <p class="notice error" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="notice" role="status" *ngIf="message">{{ message }}</p>
+
+  <section class="card" *ngIf="!review">
+    <label class="drop" [class.dragging]="isDragging"
+      (dragover)="onDragOver($event)" (dragleave)="isDragging = false" (drop)="onDrop($event)">
+      <input #files type="file" class="file-input" multiple accept=".pgn,.txt" [disabled]="!!progress" (change)="onFilesChosen(files)">
+      <strong>Choose PGN files</strong>
+      <span>or drop them here</span>
+    </label>
+
+    <label class="field-label" for="pgn-text">Or paste PGN</label>
+    <textarea id="pgn-text" rows="6" spellcheck="false" [(ngModel)]="pgnText" placeholder="1. e4 e5 2. Nf3 Nc6 …"></textarea>
+
+    <div class="actions">
+      <button type="button" class="primary" [disabled]="!pgnText.trim() || !!progress" (click)="readText()">Read games</button>
+      <span role="status" *ngIf="progress">{{ progress }}</span>
+    </div>
+  </section>
+
+  <section class="card" *ngIf="review">
+    <h2>{{ count(review.games.length) }} read</h2>
+    <p class="muted" *ngIf="review.duplicates">{{ count(review.duplicates) }} repeated in the files and counted once.</p>
+
+    <details *ngIf="review.skipped.length">
+      <summary>{{ count(review.skipped.length) }} skipped</summary>
+      <ul class="skipped">
+        <li *ngFor="let game of review.skipped | slice:0:gamesShown">{{ game.label }}: {{ game.reason }}</li>
+      </ul>
+    </details>
+
+    <ng-container *ngIf="review.games.length">
+      <fieldset>
+        <legend>Who is your opponent?</legend>
+        <p class="muted">Tick every spelling of the same person.</p>
+        <label class="player" *ngFor="let player of visiblePlayers">
+          <input type="checkbox" [checked]="selectedKeys.has(player.key)" (change)="togglePlayer(player.key)">
+          <span>{{ player.name }}</span>
+          <span class="muted">{{ count(player.games) }}</span>
+        </label>
+        <button type="button" class="link" *ngIf="!showAllPlayers && players.length > visiblePlayers.length" (click)="showAllPlayers = true">
+          Show all {{ players.length }} players
+        </button>
+      </fieldset>
+
+      <label class="field-label" for="opponent-name">Opponent name</label>
+      <input id="opponent-name" type="text" autocomplete="off" [ngModel]="opponentName" (ngModelChange)="onNameInput($event)">
+      <p class="muted" *ngIf="existingOpponent as saved">Games will be added to {{ saved.name }}, who has {{ count(saved.games) }}.</p>
+
+      <p class="summary">
+        <ng-container *ngIf="selectedGames.length; else nothingSelected">
+          {{ count(selectedGames.length) }} to save: {{ gamesAsWhite }} as White, {{ selectedGames.length - gamesAsWhite }} as Black.
+        </ng-container>
+        <ng-template #nothingSelected>Tick your opponent to see how many games will be saved.</ng-template>
+      </p>
+    </ng-container>
+
+    <div class="actions">
+      <button type="button" class="primary" *ngIf="review.games.length" [disabled]="!canSave" (click)="save()">Save games</button>
+      <button type="button" (click)="closeReview()" [disabled]="!!progress">Back</button>
+    </div>
+  </section>
+
+  <section *ngIf="opponents.length">
+    <h2>Saved opponents</h2>
+    <article class="card opponent" *ngFor="let opponent of opponents">
+      <div class="opponent-row">
+        <div>
+          <h3>{{ opponent.name }}</h3>
+          <span class="muted">{{ count(opponent.games) }}</span>
+        </div>
+        <div class="actions" *ngIf="confirmingDeleteId !== opponent.id">
+          <button type="button" [attr.aria-expanded]="openOpponentId === opponent.id" (click)="toggleGames(opponent.id)">
+            {{ openOpponentId === opponent.id ? 'Hide games' : 'Show games' }}
+          </button>
+          <button type="button" (click)="confirmingDeleteId = opponent.id">Delete</button>
+        </div>
+        <div class="actions" *ngIf="confirmingDeleteId === opponent.id">
+          <span>Delete all {{ count(opponent.games) }}?</span>
+          <button type="button" class="danger" (click)="remove(opponent)">Delete</button>
+          <button type="button" (click)="confirmingDeleteId = null">Keep</button>
+        </div>
+      </div>
+
+      <ul class="games" *ngIf="openOpponentId === opponent.id">
+        <li *ngFor="let game of openGames | slice:0:gamesShown">
+          <span class="names">{{ game.white || 'Unnamed' }} – {{ game.black || 'Unnamed' }}</span>
+          <span>{{ game.result }}</span>
+          <span class="muted">{{ game.date || 'No date' }}</span>
+        </li>
+        <li class="muted" *ngIf="openGames.length > gamesShown">and {{ openGames.length - gamesShown }} more</li>
+      </ul>
+    </article>
+  </section>
+</main>

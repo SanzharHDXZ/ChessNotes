@@ -72,7 +72,8 @@ export class ChessStyleApiService {
         if (!response || !response.move) {
           throw new Error('Invalid response from API: Missing move data');
         }
-        return this.convertMoveToCoordinates(response.move);
+        const moverColor = fen.split(' ')[1] === 'b' ? Color.Black : Color.White;
+        return this.convertMoveToCoordinates(response.move, moverColor);
       })
     );
   }
@@ -81,7 +82,7 @@ export class ChessStyleApiService {
    * Convert algebraic notation move to coordinates
    * Example: convert 'e2e4' to { prevX: 1, prevY: 4, newX: 3, newY: 4, promotedPiece: null }
    */
-  private convertMoveToCoordinates(move: string): ChessMove {
+  private convertMoveToCoordinates(move: string, moverColor: Color): ChessMove {
     try {
       if (!move || move.length < 4) {
         throw new Error(`Invalid move format: ${move}`);
@@ -97,7 +98,7 @@ export class ChessStyleApiService {
       let promotedPiece = null;
       if (move.length > 4) {
         // Convert promotion piece character to FENChar
-        promotedPiece = this.getPromotedPiece(move[4]);
+        promotedPiece = this.getPromotedPiece(move[4], moverColor);
       }
       
       return { prevX, prevY, newX, newY, promotedPiece };
@@ -115,13 +116,8 @@ export class ChessStyleApiService {
     return letter.toLowerCase().charCodeAt(0) - "a".charCodeAt(0);
   }
 
-  private getPromotedPiece(piece: string): any {
+  private getPromotedPiece(piece: string, pieceColor: Color): FENChar | null {
     if (!piece) return null;
-    
-    // Determine the color based on the move
-    // For this implementation, we need to know which color is making the move
-    // Assuming white for simplicity, but in a real implementation this should be determined from the game state
-    const pieceColor = Color.White;
     
     switch(piece.toLowerCase()) {
       case 'q': return pieceColor === Color.White ? FENChar.WhiteQueen : FENChar.BlackQueen;
