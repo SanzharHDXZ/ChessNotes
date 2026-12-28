@@ -21,7 +21,8 @@ export class HomeComponent implements OnInit {
   readonly moveNumbers = Array.from({ length: 20 }, (_, i) => i + 1);
   site: Site = 'chesscom';
   username = '';
-  recent: OpponentSummary[] = [];
+  /** Null while loading, or when loading failed. */
+  recent: OpponentSummary[] | null = null;
 
   constructor(private auth: AuthService, private store: OpponentStore, private router: Router) {}
 

@@ -21,29 +21,21 @@
       <img class="piece" src="assets/pieces/black knight.svg" alt="">
     </section>
 
-    <section class="band body">
-      <ng-container *ngIf="recent.length">
-        <div class="between">
-          <h2>Your latest opponents</h2>
-          <a routerLink="/opponents">See all opponents</a>
-        </div>
-        <ul class="recent">
-          <li *ngFor="let opponent of recent">
-            <a routerLink="/opponent" [queryParams]="{ id: opponent.id }">
-              <strong>{{ opponent.name }}</strong>
-              <span>{{ opponent.games }} {{ opponent.games === 1 ? 'game' : 'games' }}</span>
-            </a>
-          </li>
-        </ul>
-      </ng-container>
-      <div class="between warmup">
-        <div>
-          <h2>Just want a game?</h2>
-          <p>Play the computer at the level you choose, or a friend on this device.</p>
-        </div>
-        <a class="button" routerLink="/play">Choose a game</a>
+    <section class="band body" *ngIf="recent?.length">
+      <div class="between">
+        <h2>Your latest opponents</h2>
+        <a routerLink="/opponents">See all opponents</a>
       </div>
+      <ul class="recent">
+        <li *ngFor="let opponent of recent">
+          <a routerLink="/opponent" [queryParams]="{ id: opponent.id }">
+            <strong>{{ opponent.name }}</strong>
+            <span>{{ opponent.games }} {{ opponent.games === 1 ? 'game' : 'games' }}</span>
+          </a>
+        </li>
+      </ul>
     </section>
+    <ng-container *ngIf="recent && !recent.length"><ng-container *ngTemplateOutlet="steps"></ng-container></ng-container>
   </ng-container>
 
   <ng-container *ngIf="account() === null">
@@ -59,30 +51,7 @@
       <app-demo-game></app-demo-game>
     </section>
 
-    <section class="band body">
-      <h2>From a nickname to a practice game</h2>
-      <ol class="steps">
-        <li>
-          <div class="picture sources" aria-hidden="true"><span>Chess.com</span><span>Lichess</span><span>PGN</span></div>
-          <h3>Load their games</h3>
-          <p>Enter a Chess.com or Lichess nickname, or bring PGN from any tournament. One game is enough to start.</p>
-        </li>
-        <li>
-          <div class="picture trust" aria-hidden="true">
-            <span class="solid">Solid</span><span class="rough">Rough</span><span class="few">Few games</span>
-          </div>
-          <h3>Read the profile</h3>
-          <p>Openings, results and habits. Every line says how far you can trust it, so chance does not look like a plan.</p>
-        </li>
-        <li>
-          <div class="picture sides" aria-hidden="true">
-            <img src="assets/pieces/white king.svg" alt=""><img src="assets/pieces/black king.svg" alt="">
-          </div>
-          <h3>Play the bot</h3>
-          <p>Take White or Black and play the opening through. After each reply you see whether it came from their games.</p>
-        </li>
-      </ol>
-    </section>
+    <ng-container *ngTemplateOutlet="steps"></ng-container>
 
     <section class="band body honest">
       <h2>What the bot repeats, and where Maia takes over</h2>
@@ -120,4 +89,31 @@
       <a class="button primary" routerLink="/sign-in" [queryParams]="{ mode: 'signup' }">Create a free account</a>
     </section>
   </ng-container>
+
+  <ng-template #steps>
+    <section class="band body">
+      <h2>From a nickname to a practice game</h2>
+      <ol class="steps">
+        <li>
+          <div class="picture sources" aria-hidden="true"><span>Chess.com</span><span>Lichess</span><span>PGN</span></div>
+          <h3>Load their games</h3>
+          <p>Enter a Chess.com or Lichess nickname, or bring PGN from any tournament. One game is enough to start.</p>
+        </li>
+        <li>
+          <div class="picture trust" aria-hidden="true">
+            <span class="solid">Solid</span><span class="rough">Rough</span><span class="few">Few games</span>
+          </div>
+          <h3>Read the profile</h3>
+          <p>Openings, results and habits. Every line says how far you can trust it, so chance does not look like a plan.</p>
+        </li>
+        <li>
+          <div class="picture sides" aria-hidden="true">
+            <img src="assets/pieces/white king.svg" alt=""><img src="assets/pieces/black king.svg" alt="">
+          </div>
+          <h3>Play the bot</h3>
+          <p>Take White or Black and play the opening through. After each reply you see whether it came from their games.</p>
+        </li>
+      </ol>
+    </section>
+  </ng-template>
 </main>

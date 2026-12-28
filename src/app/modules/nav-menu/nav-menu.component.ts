@@ -20,7 +20,6 @@ import { ChatComponent } from './chat.component';
 
         <ng-container *ngIf="account() as person">
           <a class="page" routerLink="/opponents" routerLinkActive="active">Opponents</a>
-          <a class="page" routerLink="/play" routerLinkActive="active">Play</a>
           <button *ngIf="chatEnabled" type="button" (click)="isChatOpen = !isChatOpen">Chat</button>
           <span class="name" [title]="person.name">{{ person.name }}</span>
           <button type="button" class="link" (click)="signOut()">Log out</button>
@@ -38,7 +37,7 @@ import { ChatComponent } from './chat.component';
 
     <footer class="band">
       <p>ChessNotes is open source under AGPL-3.0. <a href="https://github.com/SanzharHDXZ/ChessNotes" target="_blank" rel="noopener">Source code</a></p>
-      <p>The computer’s moves and new positions are played by <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a> by CSSLab, University of Toronto, also under AGPL-3.0.</p>
+      <p>New positions are played by <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a> by CSSLab, University of Toronto, also under AGPL-3.0.</p>
     </footer>
   `,
   styleUrls: ['./nav-menu.component.css']

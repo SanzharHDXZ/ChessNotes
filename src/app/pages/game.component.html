@@ -8,23 +8,21 @@
     <!-- Drawn once, either next to the board being set up or next to the one in play. -->
     <ng-template #details>
       <h1>{{ name || 'Opponent' }}</h1>
-      <p *ngIf="name && !withFriend">You play {{ playerSide }}. Bot rating {{ rating }}.</p>
-      <p *ngIf="withFriend">Take turns on this device.</p>
+      <p *ngIf="name">You play {{ playerSide }}. Bot rating {{ rating }}.</p>
 
       <div role="alert" class="notice error" *ngIf="error">
         {{ error }}
         <button type="button" (click)="moveFailed ? retryMove() : retryLoading()">Try again</button>
       </div>
-      <p role="status" class="status" *ngIf="!error && !withFriend">{{ status || lastMove || (bot ? 'Your move.' : '') }}</p>
+      <p role="status" class="status" *ngIf="!error">{{ status || lastMove || (bot ? 'Your move.' : '') }}</p>
 
       <div class="actions">
-        <button type="button" *ngIf="bot || withFriend" (click)="newGame()">New game</button>
-        <a *ngIf="opponentId" class="button" routerLink="/opponent" [queryParams]="{ id: opponentId }">Profile</a>
-        <a *ngIf="!opponentId" class="button" routerLink="/play">Leave</a>
+        <button type="button" *ngIf="bot" (click)="newGame()">New game</button>
+        <a class="button" routerLink="/opponent" [queryParams]="{ id: opponentId }">Profile</a>
       </div>
     </ng-template>
 
-    <div class="setting-up" *ngIf="!bot && !withFriend">
+    <div class="setting-up" *ngIf="!bot">
       <div class="details"><ng-container *ngTemplateOutlet="details"></ng-container></div>
       <div class="table">
         <app-diagram [flipped]="playerSide === 'Black'"></app-diagram>
@@ -37,9 +35,6 @@
         (thinking)="onThinking($event)" (played)="onPlayed($event)" (failed)="onFailed($event)">
         <ng-container *ngTemplateOutlet="details"></ng-container>
       </app-opponent-board>
-    </ng-container>
-    <ng-container *ngIf="withFriend">
-      <app-chess-board *ngFor="let game of games"><ng-container *ngTemplateOutlet="details"></ng-container></app-chess-board>
     </ng-container>
   </ng-container>
 </main>

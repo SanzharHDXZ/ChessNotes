@@ -13,10 +13,8 @@ ChessNotes is a chess training application that enables users to create personal
 ## Features
 1. **Personalized AI Opponents** – Train against AI mimicking real Chess.com players.
 2. **Data-Driven Training** – Analyze past games to improve your play.
-3. **Human-like Computer** – Play Maia at the level you choose, right in the browser.
-4. **Comfortable Interface** – User-friendly design for a smooth experience.
-5. **Your Account** – Sign in with email, Google or Facebook and find your opponents on any device.
-6. **Play a Friend** – Take turns on one device.
+3. **Comfortable Interface** – User-friendly design for a smooth experience.
+4. **Your Account** – Sign in with email, Google or Facebook and find your opponents on any device.
 
 ## Technology Stack
 
@@ -74,7 +72,6 @@ For a full guide, check out the [video tutorial](https://www.youtube.com/watch?v
 
 ## Limitations
 - Requires an active internet connection.
-- Playing a friend works only on one device.
 
 ---
 

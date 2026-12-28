@@ -32,12 +32,6 @@ const routes: Routes = [
     title: 'Opponent | ChessNotes'
   },
   {
-    path: 'play',
-    canActivate: [signedIn],
-    loadComponent: () => import('../pages/play.component').then(m => m.PlayComponent),
-    title: 'Play | ChessNotes'
-  },
-  {
     path: 'game',
     canActivate: [signedIn],
     loadComponent: () => import('../pages/game.component').then(m => m.GameComponent),

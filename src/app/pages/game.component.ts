@@ -2,18 +2,17 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Color } from '../chess-logic/models';
-import { ChessBoardComponent } from '../modules/chess-board/chess-board.component';
 import { DiagramComponent } from '../modules/chess-board/diagram.component';
 import { BotMove, DEFAULT_RATING, OpponentBot, PlayedMoves, collectPlayedMoves, estimateRating } from '../modules/opponents/bot';
 import { MAX_RATING, MIN_RATING, MaiaService } from '../modules/opponents/maia.service';
 import { OpponentBoardComponent } from '../modules/opponents/opponent-board.component';
 import { OpponentStore } from '../modules/opponents/opponent-store.service';
 
-/** One page for every game: a saved opponent, the computer, or a friend on the same device. */
+/** A practice game against a saved opponent's bot. */
 @Component({
   selector: 'app-game',
   standalone: true,
-  imports: [CommonModule, RouterLink, ChessBoardComponent, DiagramComponent, OpponentBoardComponent],
+  imports: [CommonModule, RouterLink, DiagramComponent, OpponentBoardComponent],
   templateUrl: './game.component.html',
   styleUrls: ['./game.component.css']
 })
@@ -21,7 +20,6 @@ export class GameComponent implements OnInit {
   @ViewChild(OpponentBoardComponent) board?: OpponentBoardComponent;
 
   readonly opponentId = this.route.snapshot.queryParamMap.get('opponent');
-  readonly withFriend = this.route.snapshot.queryParamMap.get('with') === 'friend';
   name = '';
   rating = DEFAULT_RATING;
   botColor = Color.Black;
@@ -40,13 +38,13 @@ export class GameComponent implements OnInit {
   constructor(private route: ActivatedRoute, private store: OpponentStore, private maia: MaiaService) {}
 
   async ngOnInit(): Promise<void> {
-    if (this.withFriend) {
-      this.name = 'Play a friend';
+    if (!this.opponentId) {
+      this.notFound = true;
       return;
     }
     const query = this.route.snapshot.queryParamMap;
     this.botColor = query.get('color') === 'black' ? Color.White : Color.Black;
-    await this.prepare(Number(query.get('rating')));
+    await this.prepare(this.opponentId, Number(query.get('rating')));
   }
 
   get playerSide(): string {
@@ -76,9 +74,7 @@ export class GameComponent implements OnInit {
   }
 
   onPlayed({ move, played, seen }: BotMove): void {
-    if (!this.opponentId) {
-      this.lastMove = `${this.name} played ${move.san}.`;
-    } else if (played) {
+    if (played) {
       this.lastMove = `${move.san}: played in ${played} of ${seen} saved ${seen === 1 ? 'game' : 'games'} from this position.`;
     } else {
       this.lastMove = seen
@@ -93,26 +89,21 @@ export class GameComponent implements OnInit {
     this.error = `${this.name} could not move.`;
   }
 
-  private async prepare(asked: number): Promise<void> {
+  private async prepare(opponentId: string, asked: number): Promise<void> {
     this.error = '';
     const askedRating = asked >= MIN_RATING && asked <= MAX_RATING ? asked : undefined;
-    let played: PlayedMoves = new Map();
+    let played: PlayedMoves;
     try {
-      if (this.opponentId) {
-        this.status = 'Loading saved games…';
-        const [opponents, games] = await Promise.all([this.store.list(), this.store.games(this.opponentId)]);
-        const opponent = opponents.find(({ id }) => id === this.opponentId);
-        if (!opponent) {
-          this.notFound = true;
-          return;
-        }
-        this.name = opponent.name;
-        this.rating = askedRating ?? estimateRating(games) ?? DEFAULT_RATING;
-        played = await collectPlayedMoves(games);
-      } else {
-        this.name = 'Computer';
-        this.rating = askedRating ?? DEFAULT_RATING;
+      this.status = 'Loading saved games…';
+      const [opponents, games] = await Promise.all([this.store.list(), this.store.games(opponentId)]);
+      const opponent = opponents.find(({ id }) => id === opponentId);
+      if (!opponent) {
+        this.notFound = true;
+        return;
       }
+      this.name = opponent.name;
+      this.rating = askedRating ?? estimateRating(games) ?? DEFAULT_RATING;
+      played = await collectPlayedMoves(games);
     } catch (error) {
       console.error('Could not load the saved games', error);
       this.error = 'Could not load the saved games. Check your connection and try again.';
