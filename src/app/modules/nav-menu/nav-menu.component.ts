@@ -12,8 +12,13 @@ import { ChatComponent } from './chat.component';
     <header class="band">
       <nav aria-label="Main">
         <a class="brand" routerLink="/home" aria-label="ChessNotes, home">
-          <svg viewBox="12 3 72 91" aria-hidden="true">
-            <path d="M75 79C81 48 73 22 49 17L43 6l-8 13C28 27 23 36 17 47c-4 8 0 17 9 16 7-1 9-7 17-8 4 0 7-1 10-3-1 11-19 13-23 27zM21 91v-5c0-4 3-7 7-7h44c4 0 7 3 7 7v5zM36.5 32a3.5 3.5 0 1 0 7 0 3.5 3.5 0 0 0-7 0" fill="currentColor" fill-rule="evenodd"/>
+          <svg viewBox="3 3 193 193" aria-hidden="true">
+            <path d="M140 140 180 180" fill="none" stroke="currentColor" stroke-width="30" stroke-linecap="round"/>
+            <circle cx="84" cy="84" r="80" fill="currentColor"/>
+            <path class="ink" d="M84 18a66 66 0 0 0 0 132z"/>
+            <path class="glass" d="M84 18a66 66 0 0 1 0 132z"/>
+            <path class="paper" d="M84 28H77V38H67V51H77V60C57 58 42 65 42 81 42 97 56 102 60 115H84ZM84 121H55L48 136H84Z"/>
+            <path class="ink" d="M84 28H91V38H101V51H91V60C111 58 126 65 126 81 126 97 112 102 108 115H84ZM84 121H113L120 136H84Z"/>
           </svg>
           <span [class.collapses]="account()">ChessNotes</span>
         </a>

@@ -2,7 +2,10 @@ header { background: var(--bar); color: var(--bar-ink); }
 nav { display: flex; align-items: center; gap: 0.25rem; height: var(--header); }
 
 .brand { display: flex; align-items: center; gap: 0.5rem; margin-right: 1.25rem; font: 800 1.95rem/1 var(--tall); text-decoration: none; }
-.brand svg { height: 34px; }
+.brand svg { height: 42px; }
+.ink { fill: var(--ink); }
+.paper { fill: var(--paper); }
+.glass { fill: var(--bar-glass); }
 
 .page { padding: 0.35rem 0.7rem; font-weight: 600; text-decoration: none; border-radius: 4px; }
 .page:hover { text-decoration: underline; }
@@ -19,7 +22,14 @@ footer p { max-width: 42rem; }
 
 @media (max-width: 600px) {
   .collapses { display: none; }
-  .brand { margin-right: 0.5rem; }
+  .brand { gap: 0.35rem; margin-right: 0.25rem; font-size: 1.8rem; }
+  .brand svg { height: 36px; }
+  .end, .primary { white-space: nowrap; }
+  .primary { padding-inline: 0.9rem; }
   .page { padding: 0.35rem 0.6rem; }
   .name { flex: 1; min-width: 0; visibility: hidden; padding: 0; }
+}
+/* The narrowest phones have room for the mark or the buttons, not the name too. */
+@media (max-width: 350px) {
+  .brand span { display: none; }
 }

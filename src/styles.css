@@ -25,6 +25,7 @@
   /* The menu joins the colour of the page below it. */
   --bar: var(--pink);
   --bar-ink: var(--ink);
+  --bar-glass: var(--paper);
   color-scheme: light;
 }
 
@@ -38,7 +39,7 @@ body {
   overflow-x: clip;
 }
 /* The game is played on a dark table. */
-body:has(app-game) { --bar: var(--ink); --bar-ink: var(--paper); background: var(--ink); }
+body:has(app-game) { --bar: var(--ink); --bar-ink: var(--paper); --bar-glass: #f58cab; background: var(--ink); }
 
 h1, h2, h3 { font-family: var(--tall); overflow-wrap: anywhere; text-wrap: balance; }
 h1 { font-size: clamp(3.1rem, 8vw, 5.75rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.005em; }
