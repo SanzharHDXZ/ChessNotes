@@ -11,17 +11,20 @@
         <app-player-photo *ngIf="nickname" [name]="name" [nickname]="nickname"></app-player-photo>
         <h1>{{ title }}</h1>
       </div>
-      <p *ngIf="name">You play {{ playerSide }}. Bot rating {{ rating }}.</p>
+      <p *ngIf="name">You play {{ playerSide }}. Bot rating {{ rating }}.<ng-container *ngIf="line.length"> Starts after {{ startMove }}.</ng-container></p>
 
       <div role="alert" class="notice error" *ngIf="error">
         {{ error }}
         <button type="button" (click)="moveFailed ? retryMove() : retryLoading()">Try again</button>
       </div>
-      <p role="status" class="status" *ngIf="!error">{{ status || lastMove || (bot ? 'Your move.' : '') }}</p>
+      <p role="status" class="status" *ngIf="!error">{{ status || hint || lastMove || (bot ? 'Your move.' : '') }}</p>
 
       <div class="actions">
-        <button type="button" *ngIf="bot" (click)="newGame()">New game</button>
-        <a class="button" *ngIf="!famous" routerLink="/opponent" [queryParams]="{ id: opponentId }">Profile</a>
+        <button type="button" *ngIf="bot" (click)="newGame()">{{ line.length ? 'Start again' : 'New game' }}</button>
+        <button type="button" *ngIf="bot && answer && !lastMove && !status" (click)="showHint()">Show the best move</button>
+        <button type="button" *ngIf="bot && nextLine" (click)="playNext()">Next position</button>
+        <a class="button" *ngIf="line.length && !famous" routerLink="/prep" [queryParams]="{ opponent: opponentId, color: playerSide.toLowerCase() }">Prep sheet</a>
+        <a class="button" *ngIf="!line.length && !famous" routerLink="/opponent" [queryParams]="{ id: opponentId }">Profile</a>
         <a class="button" *ngIf="famous" routerLink="/grandmasters">Grandmasters</a>
       </div>
     </ng-template>
@@ -35,7 +38,7 @@
     </div>
 
     <ng-container *ngIf="bot">
-      <app-opponent-board *ngFor="let game of games" [bot]="bot" [botColor]="botColor"
+      <app-opponent-board *ngFor="let game of games" [bot]="bot" [botColor]="botColor" [line]="line"
         (thinking)="onThinking($event)" (played)="onPlayed($event)" (failed)="onFailed($event)">
         <ng-container *ngTemplateOutlet="details"></ng-container>
       </app-opponent-board>

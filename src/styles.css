@@ -151,3 +151,16 @@ input[type="checkbox"] { flex: none; width: 20px; height: 20px; accent-color: va
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Paper */
+.print-only { display: none; }
+@page { size: A4; margin: 12mm; }
+@media print {
+  html { font-size: 8.5pt; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body { min-height: 0; }
+  .band { padding-inline: 0; }
+  .no-print, app-nav-menu > :is(header, footer) { display: none !important; }
+  app-nav-menu > .content { min-height: 0; }
+  .print-only { display: revert; }
+}

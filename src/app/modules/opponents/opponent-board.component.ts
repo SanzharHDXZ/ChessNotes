@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { Chess } from 'chess.js';
 import { Color, FENChar } from 'src/app/chess-logic/models';
 import { ChessBoardComponent } from '../chess-board/chess-board.component';
 import { ChessBoardService } from '../chess-board/chess-board.service';
@@ -17,6 +18,8 @@ import { BotMove, OpponentBot } from './bot';
 export class OpponentBoardComponent extends ChessBoardComponent implements OnInit {
   @Input({ required: true }) bot!: OpponentBot;
   @Input({ required: true }) botColor!: Color;
+  /** Moves already on the board when the game starts. */
+  @Input() line: readonly string[] = [];
   /** Pause before each bot move, so replies do not feel instant. */
   @Input() pauseMs = 600;
 
@@ -33,8 +36,21 @@ export class OpponentBoardComponent extends ChessBoardComponent implements OnIni
   override ngOnInit(): void {
     super.ngOnInit();
     if (this.botColor === Color.White) this.flipBoard();
+    this.playLine();
     // Waits for the parent to finish rendering before it hears that the bot is thinking.
     void Promise.resolve().then(() => this.playBotMove());
+  }
+
+  private playLine(): void {
+    if (!this.line.length) return;
+    const chess = new Chess();
+    for (const san of this.line) {
+      const { from, to, promotion, color } = chess.move(san);
+      this.chessBoard.move(rank(from), file(from), rank(to), file(to), promotedPiece(promotion, color));
+      // The line comes from the opponent's games.
+      if ((color === 'w') === (this.botColor === Color.White)) this.copiedMoves.add(this.gameHistory.length - 1);
+    }
+    this.showPreviousPosition(this.gameHistory.length - 1);
   }
 
   override ngOnDestroy(): void {
@@ -59,10 +75,9 @@ export class OpponentBoardComponent extends ChessBoardComponent implements OnIni
       ]);
       if (this.destroyed) return;
       const { from, to, promotion, color } = choice.move;
-      const promoted = promotion && (color === 'w' ? promotion.toUpperCase() : promotion) as FENChar;
       // The player may be looking at an earlier position.
       this.gameHistoryPointer = this.gameHistory.length - 1;
-      this.updateBoard(rank(from), file(from), rank(to), file(to), promoted ?? null);
+      this.updateBoard(rank(from), file(from), rank(to), file(to), promotedPiece(promotion, color));
       if (choice.played) this.copiedMoves.add(this.gameHistory.length - 1);
       this.played.emit(choice);
     } catch (error) {
@@ -78,5 +93,7 @@ export class OpponentBoardComponent extends ChessBoardComponent implements OnIni
   }
 }
 
+const promotedPiece = (type: string | undefined, color: 'w' | 'b') =>
+  type ? (color === 'w' ? type.toUpperCase() : type) as FENChar : null;
 const rank = (square: string) => Number(square[1]) - 1;
 const file = (square: string) => square.charCodeAt(0) - 97;

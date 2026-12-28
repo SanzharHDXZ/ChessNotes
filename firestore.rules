@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Everyone can read and change only their own opponents.
+// Everyone can read and change only their own opponents and tournaments.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{account}/opponents/{opponent} {
@@ -22,6 +22,23 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['games'])
           && request.resource.data.games is string;
       }
+    }
+
+    match /users/{account}/tournaments/{tournament} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == account;
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['name', 'players', 'rounds', 'updated'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.players is list
+        && request.resource.data.players.size() <= 500
+        && request.resource.data.rounds is list
+        && request.resource.data.rounds.size() <= 50;
     }
   }
 }

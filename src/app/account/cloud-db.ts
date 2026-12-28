@@ -3,6 +3,7 @@ import {
 } from 'firebase/firestore/lite';
 import { environment } from 'src/environments/environment';
 import { CloudDb } from '../modules/opponents/opponent-store.service';
+import { TournamentDb } from '../modules/tournaments/tournament-store.service';
 import { firebaseApp } from './firebase';
 
 const DELETES_PER_COMMIT = 400;
@@ -18,6 +19,7 @@ function firestore(): Firestore {
 }
 
 const opponentsOf = (accountId: string) => collection(firestore(), 'users', accountId, 'opponents');
+const tournamentsOf = (accountId: string) => collection(firestore(), 'users', accountId, 'tournaments');
 const batchesOf = (accountId: string, opponentId: string) => collection(opponentsOf(accountId), opponentId, 'batches');
 
 /** Firestore layout: users/{account}/opponents/{opponent}/batches/{batch}, each batch holding many games as JSON. */
@@ -56,5 +58,26 @@ export const cloudDb: CloudDb = {
     }
     // Last, so a failure half-way leaves the opponent visible and the deletion can be repeated.
     await writeBatch(firestore()).delete(doc(opponentsOf(accountId), opponentId)).commit();
+  }
+};
+
+/** Firestore layout: users/{account}/tournaments/{tournament}. */
+export const tournamentDb: TournamentDb = {
+  async list(accountId) {
+    const { docs } = await getDocs(tournamentsOf(accountId));
+    return docs.map(snapshot => {
+      const { name, players, rounds, updated } = snapshot.data();
+      return { id: snapshot.id, name, players: players ?? [], rounds: rounds ?? [], updated: updated?.toMillis() ?? 0 };
+    });
+  },
+
+  async save(accountId, { id, name, players, rounds }) {
+    const commit = writeBatch(firestore());
+    commit.set(doc(tournamentsOf(accountId), id), { name, players, rounds, updated: serverTimestamp() });
+    await commit.commit();
+  },
+
+  async remove(accountId, id) {
+    await writeBatch(firestore()).delete(doc(tournamentsOf(accountId), id)).commit();
   }
 };

@@ -1,0 +1,81 @@
+<main>
+  <div class="head band">
+    <a class="back" routerLink="/tournaments">All tournaments</a>
+    <h1 *ngIf="notFound">Tournament not found</h1>
+    <p role="status" class="waiting" *ngIf="!tournament && !notFound && !error">Loading the tournament…</p>
+    <p class="notice error" role="alert" *ngIf="error && !tournament">{{ error }} <button type="button" (click)="ngOnInit()">Try again</button></p>
+    <ng-container *ngIf="tournament as open">
+      <h1>{{ open.name }}</h1>
+      <p class="lead">{{ countOf(players.length, 'opponent') }}, {{ countOf(open.rounds.length, 'round') }}<ng-container *ngIf="open.rounds.length">, {{ prepared }} prepared</ng-container>.</p>
+    </ng-container>
+  </div>
+
+  <div class="band body" *ngIf="tournament as open">
+    <p class="notice error" role="alert" *ngIf="error">{{ error }}</p>
+    <p class="notice error" role="alert" *ngIf="saveFailed">Your last change is not saved. Check your connection. <button type="button" [disabled]="saving" (click)="save()">Save again</button></p>
+
+    <div class="parts">
+      <section>
+        <h2>Rounds</h2>
+        <p *ngIf="!open.rounds.length">Add a round, then choose the opponent and your color when the pairing is known.</p>
+        <ol class="rounds">
+          <li *ngFor="let round of open.rounds; let i = index" [class.ready]="round.ready">
+            <h3><span>Round</span> {{ i + 1 }}</h3>
+            <div class="pairing">
+              <select [attr.aria-label]="'Opponent in round ' + (i + 1)" [ngModel]="playerOf(round)?.id ?? ''" (ngModelChange)="pair(round, { opponentId: $event })">
+                <option value="">Not paired yet</option>
+                <option *ngFor="let player of players" [value]="player.id">{{ player.name }}</option>
+              </select>
+              <select [attr.aria-label]="'Your color in round ' + (i + 1)" [ngModel]="round.color" (ngModelChange)="pair(round, { color: $event })">
+                <option value="">Color not known</option>
+                <option value="white">You play White</option>
+                <option value="black">You play Black</option>
+              </select>
+            </div>
+            <div class="actions" *ngIf="playerOf(round) as player">
+              <a class="button primary" routerLink="/prep" [queryParams]="{ opponent: player.id, color: round.color || 'white' }">Prep sheet</a>
+              <a class="button" routerLink="/game" [queryParams]="{ opponent: player.id, color: round.color || 'white' }">Play the bot</a>
+              <label class="check"><input type="checkbox" [checked]="round.ready" (change)="setReady(round, !round.ready)"> Prepared</label>
+            </div>
+          </li>
+        </ol>
+        <div class="actions after">
+          <button type="button" [disabled]="open.rounds.length >= maxRounds" (click)="addRound()">Add round</button>
+          <button type="button" class="link" *ngIf="open.rounds.length" (click)="removeLastRound()">Remove round {{ open.rounds.length }}</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Opponents</h2>
+        <form class="add" *ngIf="others.length" (ngSubmit)="addPlayer()">
+          <label for="player">Add from your saved opponents</label>
+          <select id="player" name="player" [(ngModel)]="adding">
+            <option value="">Choose someone</option>
+            <option *ngFor="let other of others" [value]="other.id">{{ other.name }}</option>
+          </select>
+          <button type="submit" class="primary" [disabled]="!adding">Add</button>
+        </form>
+        <ul class="players">
+          <li *ngFor="let player of players">
+            <app-player-photo [name]="player.name" [nickname]="nickname(player.aliases)"></app-player-photo>
+            <div>
+              <a class="name" routerLink="/opponent" [queryParams]="{ id: player.id }">{{ player.name }}</a>
+              <p class="small">{{ countOf(player.games, 'game') }}. <a routerLink="/prep" [queryParams]="{ opponent: player.id }">Prep sheet</a></p>
+            </div>
+            <button type="button" class="link" [attr.aria-label]="'Remove ' + player.name" (click)="removePlayer(player.id)">Remove</button>
+          </li>
+        </ul>
+        <p class="small more">Someone new? <a routerLink="/add-opponent">Load their games</a> or <a routerLink="/pgn">a PGN file</a> first.</p>
+      </section>
+    </div>
+
+    <div class="actions delete">
+      <button type="button" class="link" *ngIf="!confirmingDelete" (click)="confirmingDelete = true">Delete tournament</button>
+      <ng-container *ngIf="confirmingDelete">
+        <span>Delete {{ open.name }}? Your opponents and their games stay.</span>
+        <button type="button" class="danger" [disabled]="deleting" (click)="remove()">{{ deleting ? 'Deleting…' : 'Delete' }}</button>
+        <button type="button" [disabled]="deleting" (click)="confirmingDelete = false">Keep</button>
+      </ng-container>
+    </div>
+  </div>
+</main>

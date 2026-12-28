@@ -1,0 +1,35 @@
+.parts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 3rem clamp(2rem, 5vw, 5rem); align-items: start; }
+h2 { margin-bottom: 1.1rem; }
+
+.rounds { border-top: 2px solid var(--ink); }
+.rounds:empty { display: none; }
+.rounds li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.9rem 1.25rem; align-items: center; padding: 1.1rem 0.75rem; border-bottom: 1px solid var(--hatch-line); }
+.rounds .ready { background: var(--pink-pale); }
+.rounds h3 { font-size: 3rem; font-weight: 800; line-height: 0.9; }
+.rounds h3 span { display: block; font-size: 1.2rem; font-weight: 700; }
+.pairing { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0.75rem; }
+.rounds .actions { grid-column: 2; }
+.check { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 46px; font-weight: 600; cursor: pointer; }
+.after { gap: 1.25rem; margin-top: 1.25rem; }
+
+.add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 0.75rem; margin-bottom: 1.5rem; }
+.add label { grid-column: 1 / -1; font-weight: 600; }
+.players { border-top: 2px solid var(--ink); }
+.players:empty { display: none; }
+.players li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid var(--hatch-line); }
+.name { font: 700 1.7rem/1.05 var(--tall); text-decoration: none; overflow-wrap: anywhere; }
+.name:hover { text-decoration: underline; }
+.more { margin-top: 1rem; }
+.delete { margin-top: 4rem; }
+.delete button.link { color: var(--red); }
+
+@media (max-width: 960px) {
+  .parts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .rounds li { grid-template-columns: minmax(0, 1fr); padding-inline: 0.5rem; }
+  .rounds h3 { font-size: 1.8rem; }
+  .rounds h3 span { display: inline; font-size: inherit; }
+  .rounds .actions { grid-column: 1; }
+  .pairing { grid-template-columns: minmax(0, 1fr); }
+}

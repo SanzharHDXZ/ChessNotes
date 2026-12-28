@@ -1,4 +1,4 @@
-import { placePieces } from './diagram.component';
+import { placePieces, readPosition } from './diagram.component';
 
 describe('placePieces', () => {
   const at = (moves: string[], file: number, rank: number) =>
@@ -10,6 +10,13 @@ describe('placePieces', () => {
     expect(at(castled, 5, 0)).toEqual(['assets/pieces/white rook.svg']);
     expect(at(castled, 7, 0)).toEqual([]);
     expect(at(castled, 3, 7)).toEqual(['assets/pieces/black rook.svg']);
+  });
+
+  it('reads a position written as FEN', () => {
+    const pieces = readPosition('4k3/8/8/3pP3/8/8/8/R3K2R w KQ d6 0 2').map(({ image, file, rank }) => [image, file, rank]);
+    expect(pieces).toHaveSize(6);
+    expect(pieces).toContain(['assets/pieces/black pawn.svg', 3, 4]);
+    expect(pieces).toContain(['assets/pieces/white rook.svg', 7, 0]);
   });
 
   it('takes a captured piece off the board', () => {

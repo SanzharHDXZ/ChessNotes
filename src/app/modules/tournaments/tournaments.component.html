@@ -1,0 +1,25 @@
+<main>
+  <div class="head band">
+    <h1>Tournaments</h1>
+    <p class="lead">Keep everyone you may meet in one place, and prepare for each round when the pairings come out.</p>
+    <form (ngSubmit)="create()">
+      <label for="name">New tournament</label>
+      <input id="name" type="text" name="name" autocomplete="off" placeholder="City Open" [maxlength]="maxName" [(ngModel)]="name">
+      <button type="submit" class="primary" [disabled]="!name.trim() || creating">{{ creating ? 'Creating…' : 'Create' }}</button>
+    </form>
+  </div>
+
+  <div class="band body">
+    <p class="notice error" role="alert" *ngIf="error">{{ error }} <button type="button" *ngIf="!tournaments" (click)="ngOnInit()">Try again</button></p>
+    <p role="status" class="waiting" *ngIf="!tournaments && !error">Loading your tournaments…</p>
+    <p *ngIf="tournaments && !tournaments.length">No tournaments yet. Name one above to start.</p>
+
+    <ul *ngIf="tournaments?.length">
+      <li *ngFor="let tournament of tournaments">
+        <a class="name" routerLink="/tournament" [queryParams]="{ id: tournament.id }">{{ tournament.name }}</a>
+        <span>{{ countOf(tournament.players.length, 'opponent') }}</span>
+        <span>{{ countOf(tournament.rounds.length, 'round') }}</span>
+      </li>
+    </ul>
+  </div>
+</main>

@@ -39,6 +39,24 @@ const routes: Routes = [
     title: 'Opponent | ChessNotes'
   },
   {
+    path: 'prep',
+    canActivate: [signedIn],
+    loadComponent: () => import('../pages/prep.component').then(m => m.PrepComponent),
+    title: 'Prep sheet | ChessNotes'
+  },
+  {
+    path: 'tournaments',
+    canActivate: [signedIn],
+    loadComponent: () => import('../modules/tournaments/tournaments.component').then(m => m.TournamentsComponent),
+    title: 'Tournaments | ChessNotes'
+  },
+  {
+    path: 'tournament',
+    canActivate: [signedIn],
+    loadComponent: () => import('../modules/tournaments/tournament.component').then(m => m.TournamentComponent),
+    title: 'Tournament | ChessNotes'
+  },
+  {
     path: 'grandmasters',
     canActivate: [signedIn],
     loadComponent: () => import('../pages/famous.component').then(m => m.FamousComponent),

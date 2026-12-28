@@ -26,6 +26,7 @@ import { ChatComponent } from './chat.component';
         <ng-container *ngIf="account() as person">
           <div class="pages">
             <a class="page" routerLink="/opponents" routerLinkActive="active">Opponents</a>
+            <a class="page" routerLink="/tournaments" routerLinkActive="active">Tournaments</a>
             <a class="page" routerLink="/pgn" routerLinkActive="active">PGN</a>
             <a class="page" routerLink="/grandmasters" routerLinkActive="active">Grandmasters</a>
           </div>
@@ -46,7 +47,7 @@ import { ChatComponent } from './chat.component';
 
     <footer class="band">
       <p>ChessNotes is open source under AGPL-3.0. <a href="https://github.com/SanzharHDXZ/ChessNotes" target="_blank" rel="noopener">Source code</a>. Not affiliated with Chess.com or Lichess.</p>
-      <p>New positions are played by <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a> by CSSLab, University of Toronto, also under AGPL-3.0.</p>
+      <p>New positions are played by <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a> by CSSLab, University of Toronto, also under AGPL-3.0. Mistakes are found by <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish</a>, under GPL-3.0.</p>
     </footer>
   `,
   styleUrls: ['./nav-menu.component.css']

@@ -3,6 +3,7 @@
 .who .back { align-self: flex-start; margin-bottom: auto; }
 .title { --photo: clamp(4.5rem, 9vw, 7rem); display: flex; align-items: center; gap: 1.25rem; margin-top: 1.5rem; }
 .title h1 { min-width: 0; }
+.who .actions { margin-top: 1.25rem; }
 .head .notice { margin: 0; }
 
 .play { padding: clamp(1.1rem, 2.5vw, 1.75rem); background: var(--yellow); }

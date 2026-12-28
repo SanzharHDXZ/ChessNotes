@@ -38,6 +38,27 @@ export function placePieces(moves: readonly string[]): DiagramPiece[] {
   return pieces;
 }
 
+const NAMES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
+/** Where the pieces stand in a position written as FEN. */
+export function readPosition(fen: string): DiagramPiece[] {
+  return fen.split(' ')[0].split('/').flatMap((row, i) => {
+    const pieces: DiagramPiece[] = [];
+    let file = 0;
+    for (const symbol of row) {
+      const kind = symbol.toLowerCase();
+      if (!NAMES[kind]) {
+        file += Number(symbol);
+        continue;
+      }
+      const rank = 7 - i;
+      pieces.push({ id: rank * 8 + file, image: `assets/pieces/${kind === symbol ? 'black' : 'white'} ${NAMES[kind]}.svg`, file, rank });
+      file++;
+    }
+    return pieces;
+  });
+}
+
 /** A board to look at, not to play on. */
 @Component({
   selector: 'app-diagram',
@@ -62,13 +83,15 @@ export function placePieces(moves: readonly string[]): DiagramPiece[] {
 })
 export class DiagramComponent implements OnChanges {
   @Input() moves: readonly string[] = [];
+  /** A position to show instead of the one after the moves; the last move is still marked. */
+  @Input() position?: string;
   @Input() flipped = false;
 
   pieces = placePieces([]);
   marks: { file: number; rank: number }[] = [];
 
   ngOnChanges(): void {
-    this.pieces = placePieces(this.moves);
+    this.pieces = this.position ? readPosition(this.position) : placePieces(this.moves);
     const last = this.moves[this.moves.length - 1];
     this.marks = last ? [square(last.slice(0, 2)), square(last.slice(2, 4))] : [];
   }

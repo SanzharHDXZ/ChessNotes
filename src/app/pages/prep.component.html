@@ -1,0 +1,110 @@
+<main>
+  <div class="head band" *ngIf="!opponent">
+    <a class="back" routerLink="/opponents">All opponents</a>
+    <h1 *ngIf="notFound">Opponent not found</h1>
+    <p role="status" class="waiting" *ngIf="!notFound && !error">Loading their games…</p>
+    <p class="notice error" role="alert" *ngIf="error">{{ error }} <button type="button" (click)="ngOnInit()">Try again</button></p>
+  </div>
+
+  <ng-container *ngIf="opponent as person">
+    <div class="head band top">
+      <div>
+        <a class="back no-print" routerLink="/opponent" [queryParams]="{ id: person.id }">Profile</a>
+        <div class="title">
+          <app-player-photo [name]="person.name" [nickname]="nickname"></app-player-photo>
+          <h1>{{ person.name }}</h1>
+        </div>
+        <p class="lead" *ngIf="side">
+          You play {{ color === 'white' ? 'White' : 'Black' }}. {{ countOf(side.games) }} of theirs as {{ theirSide === 'white' ? 'White' : 'Black' }}<ng-container *ngIf="rating">, rating about {{ rating }}</ng-container>.
+          <span class="print-only">{{ today | date: 'd MMMM y' }}</span>
+        </p>
+      </div>
+      <div class="tools no-print">
+        <fieldset>
+          <legend>You play</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="color" [checked]="color === 'white'" (change)="choose('white')"><span>White</span></label>
+            <label class="choice"><input type="radio" name="color" [checked]="color === 'black'" (change)="choose('black')"><span>Black</span></label>
+          </div>
+        </fieldset>
+        <button type="button" class="primary" [disabled]="!mistakes" (click)="print()">Print or save PDF</button>
+        <button type="button" [disabled]="!mistakes" (click)="copy()">Copy as text</button>
+        <p role="status" class="small" *ngIf="copied">{{ copied }}</p>
+      </div>
+    </div>
+
+    <div class="band body sheet">
+      <p class="notice error" role="alert" *ngIf="error">{{ error }}</p>
+      <p role="status" class="waiting" *ngIf="!side && !error">Reading their games…</p>
+
+      <p *ngIf="side && !side.games">No games with them as {{ theirSide === 'white' ? 'White' : 'Black' }} yet. <a routerLink="/add-opponent" [queryParams]="{ to: person.name }">Add games</a></p>
+
+      <ng-container *ngIf="side?.games && side as their">
+        <div class="half">
+          <section>
+            <h2>What to expect</h2>
+            <p class="row" *ngFor="let group of their.firstMoves | slice:0:3">
+              <span>{{ group.against ? 'Against 1. ' + group.against : 'First move' }}</span>
+              <strong>{{ choicesText(group) }}</strong>
+            </p>
+            <div class="opening" *ngFor="let opening of their.openings | slice:0:4">
+              <p class="row"><span>{{ opening.name }}</span> <strong>{{ opening.count }} of {{ opening.total }}</strong></p>
+              <span class="bar" aria-hidden="true"><span [style.width.%]="percent(opening)"></span></span>
+            </div>
+          </section>
+
+          <section>
+            <h2>Where they do worse</h2>
+            <p class="muted">They score {{ percent(points(their.score)) }}% as {{ theirSide === 'white' ? 'White' : 'Black' }} overall. These openings go worse.</p>
+            <div class="opening" *ngFor="let opening of losing">
+              <p class="row"><span>{{ opening.name }}</span> <strong>{{ percent(points(opening.score)) }}%</strong></p>
+              <p class="small">{{ results(opening.score) }} <span class="badge" [ngClass]="confidence(points(opening.score))">{{ confidenceLabels[confidence(points(opening.score))] }}</span></p>
+            </div>
+            <p *ngIf="!losing.length">No opening stands out: it takes at least 5 games in one that goes clearly worse than the rest.</p>
+          </section>
+        </div>
+
+        <div class="checking no-print" *ngIf="!mistakes && !engineError">
+          <p role="status" class="waiting">Checking their moves with Stockfish…<ng-container *ngIf="checked.total"> {{ checked.done }} of {{ checked.total }} positions</ng-container></p>
+          <span class="bar" aria-hidden="true"><span [style.width.%]="percent({ count: checked.done, total: checked.total })"></span></span>
+        </div>
+        <p class="notice error" role="alert" *ngIf="engineError">{{ engineError }} <button type="button" (click)="fill()">Try again</button></p>
+
+        <section *ngIf="targets">
+          <h2>What to play</h2>
+          <p class="muted" *ngIf="targets.length">Sound positions you can choose, where they score less than usual. Results, not proof: check that the opening suits you.</p>
+          <ol class="targets">
+            <li *ngFor="let target of targets">
+              <div>
+                <p class="line">{{ moveText(target.line) }}</p>
+                <p class="small"><ng-container *ngIf="target.opening">{{ target.opening }}. </ng-container>{{ results(target.score) }}<ng-container *ngIf="target.reply as reply">. They usually answer {{ reply.move }}</ng-container>.</p>
+              </div>
+              <span class="badge" [ngClass]="confidence(points(target.score))">{{ confidenceLabels[confidence(points(target.score))] }}</span>
+              <a class="button no-print" routerLink="/game" [queryParams]="practice(target.line)" [attr.aria-label]="'Practise ' + moveText(target.line)">Practise</a>
+            </li>
+          </ol>
+          <p *ngIf="!targets.length">Nothing stands out yet. More games would show where they do worse.</p>
+        </section>
+
+        <section *ngIf="mistakes">
+          <h2>Mistakes they repeat</h2>
+          <ol class="mistakes">
+            <li *ngFor="let mistake of mistakes">
+              <app-diagram [position]="mistake.position" [moves]="[mistake.move]" [flipped]="color === 'black'"></app-diagram>
+              <div>
+                <h3>{{ lastMove(mistake.line) }}?</h3>
+                <p class="small">{{ moveText(mistake.line) }}</p>
+                <p>Played in {{ mistake.played }} of {{ countOf(mistake.seen) }} here<ng-container *ngIf="mistake.last">, last on {{ dateText(mistake.last) }}</ng-container>. Better was {{ mistake.better }}.</p>
+                <p class="answer">You play <strong>{{ moveText(mistake.answer, mistake.line.length) }}</strong></p>
+                <a class="button no-print" routerLink="/game" [queryParams]="practice(mistake.line)" [attr.aria-label]="'Practise after ' + lastMove(mistake.line)">Practise</a>
+              </div>
+            </li>
+          </ol>
+          <p *ngIf="!mistakes.length">No clear mistake was made twice in the first 15 moves of these games.</p>
+        </section>
+
+        <section class="notes print-only" aria-hidden="true"><h2>Notes</h2><div></div></section>
+      </ng-container>
+    </div>
+  </ng-container>
+</main>

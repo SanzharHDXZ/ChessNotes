@@ -24,7 +24,8 @@ footer p { max-width: 42rem; }
 @media (max-width: 600px) {
   nav { flex-wrap: wrap; align-content: center; row-gap: 0.1rem; }
   /* A row of their own; the header is taller there, see styles.css. */
-  .pages { order: 1; width: 100%; margin-inline: -0.6rem; }
+  .pages { order: 1; flex: 0 0 calc(100% + 0.8rem); justify-content: space-between; gap: 0; margin-inline: -0.4rem; }
+  .pages .page { padding-inline: 0.4rem; font-size: 0.95rem; }
   .brand { gap: 0.35rem; margin-right: 0.25rem; font-size: 1.8rem; }
   .brand svg { height: 36px; }
   .end, .primary { white-space: nowrap; }
@@ -35,4 +36,5 @@ footer p { max-width: 42rem; }
 /* The narrowest phones have room for the mark or the buttons, not the name too. */
 @media (max-width: 350px) {
   .brand span { display: none; }
+  .pages .page { padding-inline: 0.25rem; font-size: 0.875rem; }
 }

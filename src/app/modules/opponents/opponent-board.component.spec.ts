@@ -85,6 +85,25 @@ describe('OpponentBoardComponent', () => {
     board.ngOnDestroy();
   });
 
+  it('starts after a given line, with the opponent’s moves marked', async () => {
+    const { board, failures } = setUp(Color.Black);
+    // En passant, castling and a promotion on the way.
+    board.line = 'e4 a6 e5 d5 exd6 Nf6 dxc7 g6 cxb8=Q Bg7 Nf3 O-O'.split(' ');
+    board.ngOnInit();
+    expect(board.gameHistory).toHaveSize(13);
+    expect(board.gameHistoryPointer).toBe(12);
+    expect(board.chessBoardView[7][1]).toBe(FENChar.WhiteQueen);
+    expect(board.chessBoardView[7][6]).toBe(FENChar.BlackKing);
+    expect([...board.copiedMoves]).toEqual([2, 4, 6, 8, 10, 12]);
+    expect(board.playerColor).toBe(Color.White);
+    board.move(1, 0);
+    board.move(2, 0);
+    await settled(board, Color.Black);
+    expect(failures).toEqual([]);
+    expect(board.gameHistory).toHaveSize(15);
+    board.ngOnDestroy();
+  });
+
   it('reports a failure and can try again', async () => {
     const choose = jasmine.createSpy().and.rejectWith(new Error('no model'));
     const { board, failures } = setUp(Color.White, { choose } as unknown as OpponentBot);

@@ -16,6 +16,7 @@
         </div>
         <p class="lead">{{ games.length }} {{ games.length === 1 ? 'game' : 'games' }} saved.
           <a routerLink="/add-opponent" [queryParams]="{ to: person.name }">Add games</a></p>
+        <p class="actions"><a class="button primary" routerLink="/prep" [queryParams]="{ opponent: person.id }">Prep sheet</a></p>
       </div>
 
       <form class="play" (ngSubmit)="play()">

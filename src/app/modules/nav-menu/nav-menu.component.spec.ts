@@ -18,7 +18,7 @@ describe('NavMenuComponent', () => {
 
   it('offers the pages only to people who are signed in', () => {
     const text = textFor({ id: '1', name: 'Dana' });
-    for (const part of ['Opponents', 'PGN', 'Grandmasters', 'Dana', 'Log out']) expect(text).toContain(part);
+    for (const part of ['Opponents', 'Tournaments', 'PGN', 'Grandmasters', 'Dana', 'Log out']) expect(text).toContain(part);
     expect(text).not.toContain('Sign up');
   });
 
