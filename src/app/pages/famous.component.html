@@ -1,0 +1,27 @@
+<main>
+  <div class="head band between">
+    <div>
+      <h1>Grandmasters</h1>
+      <p class="lead">Their games are already here, so you can start at once. Each bot repeats a grandmaster’s own opening moves. After that Maia chooses at the rating you set, so it is weaker than the real player.</p>
+    </div>
+    <div class="level">
+      <label for="rating">Bot rating, {{ minRating }} to {{ maxRating }}</label>
+      <input id="rating" type="number" step="50" [min]="minRating" [max]="maxRating" [(ngModel)]="rating">
+    </div>
+  </div>
+
+  <div class="band body">
+    <ul>
+      <li *ngFor="let player of players">
+        <h2>{{ player.name }}</h2>
+        <a class="muted" [href]="'https://lichess.org/@/' + player.account" target="_blank" rel="noopener">{{ player.games | number }} Lichess games by {{ player.account }}</a>
+        <span class="sides">
+          <a class="button" *ngFor="let side of sides" routerLink="/game"
+            [queryParams]="{ famous: player.id, color: side.toLowerCase(), rating: rating }"
+            [attr.aria-label]="'Play ' + side + ' against ' + player.name + '’s openings'">Play {{ side }}</a>
+        </span>
+      </li>
+    </ul>
+    <p class="muted">Made from public Lichess games. These players and Lichess are not affiliated with ChessNotes and do not endorse it. The first game downloads Maia, up to 26 MB.</p>
+  </div>
+</main>

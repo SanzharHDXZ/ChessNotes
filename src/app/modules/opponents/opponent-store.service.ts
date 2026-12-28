@@ -5,7 +5,7 @@ import { OpponentGame, ParsedGame, Side, gameKey, nameKey } from './pgn-import';
 export interface Opponent {
   id: string;
   name: string;
-  /** Player keys from the PGN files that mean this opponent. */
+  /** Player keys from the PGN files that mean this opponent, and their Chess.com account if known. */
   aliases: string[];
 }
 

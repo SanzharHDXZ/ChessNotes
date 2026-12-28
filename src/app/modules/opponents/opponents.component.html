@@ -28,6 +28,7 @@
 
     <ul *ngIf="opponents?.length">
       <li *ngFor="let opponent of opponents">
+        <app-player-photo [name]="opponent.name" [nickname]="nickname(opponent.aliases)"></app-player-photo>
         <a class="name" routerLink="/opponent" [queryParams]="{ id: opponent.id }">{{ opponent.name }}</a>
         <span class="games">{{ countOf(opponent.games, 'game') }}</span>
         <span class="muted date" *ngIf="opponent.updated">Updated {{ opponent.updated | date: 'd MMM y' }}</span>

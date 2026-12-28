@@ -9,13 +9,13 @@ describe('AddOpponentComponent', () => {
   let navigate: jasmine.Spy;
 
   /** Opens the page the way a link with these query parameters would. */
-  async function open(query: Record<string, string> = {}): Promise<void> {
+  async function open(query: Record<string, string> = {}, data = {}): Promise<void> {
     store = jasmine.createSpyObj<OpponentStore>('OpponentStore', ['list', 'save']);
     store.list.and.resolveTo([{ id: '1', name: 'Aidos', aliases: ['a. k'], games: 3, updated: 1 }]);
     store.save.and.resolveTo({ opponent: { id: '2', name: 'Dana', aliases: [] }, added: 1, alreadySaved: 0 });
     TestBed.configureTestingModule({ providers: [
       { provide: OpponentStore, useValue: store },
-      { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } }
+      { provide: ActivatedRoute, useValue: { snapshot: { data, queryParamMap: convertToParamMap(query) } } }
     ] });
     navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     component = TestBed.createComponent(AddOpponentComponent).componentInstance;
@@ -61,6 +61,21 @@ describe('AddOpponentComponent', () => {
       expect(component.selectedGames).toHaveSize(2);
     });
 
+    it('remembers a Chess.com account, but not one from Lichess', async () => {
+      const month = 'https://api.chess.com/pub/player/zed/games/2026/01';
+      const game = { pgn: games(['Zed', 'Bo']), rated: true, rules: 'chess', time_class: 'blitz' };
+      spyOn(globalThis, 'fetch').and.callFake(async url =>
+        new Response(String(url).includes('lichess') ? game.pgn : JSON.stringify(url === month ? { games: [game] } : { archives: [month] })));
+      await component.readFromSite();
+      await component.save();
+      expect(store.save.calls.mostRecent().args[1]).toEqual(['zed']);
+      component.site = 'chesscom';
+      component.username = 'Zed';
+      await component.readFromSite();
+      await component.save();
+      expect(store.save.calls.mostRecent().args[1]).toEqual(['zed', 'chess.com/zed']);
+    });
+
     it('says when there are no games', async () => {
       spyOn(globalThis, 'fetch').and.resolveTo(new Response(''));
       await component.readFromSite();
@@ -101,6 +116,23 @@ describe('AddOpponentComponent', () => {
     it('downloads the nickname entered on the home page', async () => {
       await open({ site: 'lichess', username: 'zed' });
       expect([component.opponentName, component.selectedGames.length]).toEqual(['Zed', 1]);
+    });
+
+    it('downloads as many games, at the speed, as the home page asked', async () => {
+      await open({ site: 'lichess', username: 'zed', speed: 'bullet', limit: '1000' });
+      expect(globalThis.fetch).toHaveBeenCalledOnceWith(jasmine.stringMatching(/max=1000&.*perfType=bullet$/), jasmine.anything());
+      expect([component.speed, component.limit]).toEqual(['bullet', 1000]);
+    });
+
+    it('ignores an amount or a speed it does not offer', async () => {
+      await open({ site: 'lichess', username: 'zed', speed: 'fast', limit: '99999' });
+      expect([component.speed, component.limit]).toEqual(['blitz-rapid', 200]);
+    });
+
+    it('starts with PGN on its own page', async () => {
+      await open({}, { source: 'pgn' });
+      expect(component.source).toBe('pgn');
+      expect(globalThis.fetch).not.toHaveBeenCalled();
     });
 
     it('adds a new account to the opponent it was opened for', async () => {

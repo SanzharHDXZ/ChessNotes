@@ -1,0 +1,12 @@
+.head { align-items: flex-end; }
+.level input { width: 100%; }
+
+ul { border-top: 2px solid var(--ink); }
+li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.6rem 1.5rem; align-items: center; padding: 1rem 0.75rem; border-bottom: 1px solid var(--hatch-line); }
+h2 { font-size: clamp(1.9rem, 3.5vw, 2.5rem); line-height: 1.05; }
+.sides { display: flex; gap: 0.5rem; }
+ul + p { margin-top: 1.25rem; max-width: 44rem; }
+
+@media (max-width: 800px) {
+  li { grid-template-columns: minmax(0, 1fr); }
+}

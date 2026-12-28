@@ -1,6 +1,14 @@
 export type Site = 'chesscom' | 'lichess';
 export type Speed = 'any' | 'blitz-rapid' | 'bullet' | 'blitz' | 'rapid';
 
+export const SPEED_NAMES: Record<Speed, string> = {
+  'blitz-rapid': 'Blitz and rapid', rapid: 'Rapid', blitz: 'Blitz', bullet: 'Bullet', any: 'All speeds'
+};
+export const GAME_LIMITS: readonly number[] = [50, 100, 200, 500, 1000];
+/** What the forms offer first. */
+export const DEFAULT_SPEED: Speed = 'blitz-rapid';
+export const DEFAULT_LIMIT = 200;
+
 export const SITE_NAMES: Record<Site, string> = { chesscom: 'Chess.com', lichess: 'Lichess' };
 
 export interface DownloadRequest {

@@ -14,9 +14,17 @@
           </select>
           <label for="username">Opponent’s nickname</label>
           <input id="username" type="text" name="username" autocomplete="off" autocapitalize="none" spellcheck="false" [(ngModel)]="username">
+          <label for="limit">Latest games</label>
+          <select id="limit" name="limit" [(ngModel)]="limit">
+            <option *ngFor="let size of limits" [ngValue]="size">{{ size }}</option>
+          </select>
+          <label for="speed">Speed</label>
+          <select id="speed" name="speed" [(ngModel)]="speed">
+            <option *ngFor="let speed of speeds" [value]="speed[0]">{{ speed[1] }}</option>
+          </select>
           <button type="submit" class="primary" [disabled]="!username.trim()">Get games</button>
         </form>
-        <p>No nickname? <a routerLink="/add-opponent" [queryParams]="{ from: 'pgn' }">Use a PGN file</a> instead.</p>
+        <p>No nickname? <a routerLink="/pgn">Use a PGN file</a> instead, or play a <a routerLink="/grandmasters">grandmaster’s openings</a>.</p>
       </div>
       <img class="piece" src="assets/pieces/black knight.svg" alt="">
     </section>
@@ -29,6 +37,7 @@
       <ul class="recent">
         <li *ngFor="let opponent of recent">
           <a routerLink="/opponent" [queryParams]="{ id: opponent.id }">
+            <app-player-photo [name]="opponent.name" [nickname]="nickname(opponent.aliases)"></app-player-photo>
             <strong>{{ opponent.name }}</strong>
             <span>{{ opponent.games }} {{ opponent.games === 1 ? 'game' : 'games' }}</span>
           </a>

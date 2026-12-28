@@ -26,10 +26,23 @@ const routes: Routes = [
     title: 'Add opponent | ChessNotes'
   },
   {
+    path: 'pgn',
+    canActivate: [signedIn],
+    loadComponent: () => import('../modules/opponents/add-opponent.component').then(m => m.AddOpponentComponent),
+    data: { source: 'pgn' },
+    title: 'PGN files | ChessNotes'
+  },
+  {
     path: 'opponent',
     canActivate: [signedIn],
     loadComponent: () => import('../modules/opponents/opponent.component').then(m => m.OpponentComponent),
     title: 'Opponent | ChessNotes'
+  },
+  {
+    path: 'grandmasters',
+    canActivate: [signedIn],
+    loadComponent: () => import('../pages/famous.component').then(m => m.FamousComponent),
+    title: 'Grandmasters | ChessNotes'
   },
   {
     path: 'game',

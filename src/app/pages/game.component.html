@@ -7,7 +7,10 @@
   <ng-container *ngIf="!notFound">
     <!-- Drawn once, either next to the board being set up or next to the one in play. -->
     <ng-template #details>
-      <h1>{{ name || 'Opponent' }}</h1>
+      <div class="who">
+        <app-player-photo *ngIf="nickname" [name]="name" [nickname]="nickname"></app-player-photo>
+        <h1>{{ title }}</h1>
+      </div>
       <p *ngIf="name">You play {{ playerSide }}. Bot rating {{ rating }}.</p>
 
       <div role="alert" class="notice error" *ngIf="error">
@@ -18,7 +21,8 @@
 
       <div class="actions">
         <button type="button" *ngIf="bot" (click)="newGame()">New game</button>
-        <a class="button" routerLink="/opponent" [queryParams]="{ id: opponentId }">Profile</a>
+        <a class="button" *ngIf="!famous" routerLink="/opponent" [queryParams]="{ id: opponentId }">Profile</a>
+        <a class="button" *ngIf="famous" routerLink="/grandmasters">Grandmasters</a>
       </div>
     </ng-template>
 

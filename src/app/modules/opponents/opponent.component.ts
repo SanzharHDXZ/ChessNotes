@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DEFAULT_RATING, estimateRating } from './bot';
+import { PlayerPhotoComponent, chesscomNickname } from './chesscom-photo';
 import { MAX_RATING, MIN_RATING } from './maia.service';
 import { OpponentProfileComponent } from './opponent-profile.component';
 import { OpponentStore, OpponentSummary, StoredGame } from './opponent-store.service';
@@ -10,7 +11,7 @@ import { OpponentStore, OpponentSummary, StoredGame } from './opponent-store.ser
 @Component({
   selector: 'app-opponent',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, OpponentProfileComponent],
+  imports: [CommonModule, FormsModule, RouterLink, OpponentProfileComponent, PlayerPhotoComponent],
   templateUrl: './opponent.component.html',
   styleUrls: ['./opponent.component.css']
 })
@@ -21,6 +22,7 @@ export class OpponentComponent implements OnInit {
 
   opponent: OpponentSummary | null = null;
   games: StoredGame[] = [];
+  nickname?: string;
   notFound = false;
   tab: 'profile' | 'games' = 'profile';
   color: 'white' | 'black' = 'white';
@@ -44,6 +46,7 @@ export class OpponentComponent implements OnInit {
       this.opponent = opponents.find(o => o.id === id) ?? null;
       this.notFound = !this.opponent;
       this.games = games;
+      this.nickname = chesscomNickname(this.opponent?.aliases ?? [], games);
       const rating = estimateRating(games);
       this.ratingKnown = rating !== undefined;
       this.rating = Math.min(MAX_RATING, Math.max(MIN_RATING, rating ?? DEFAULT_RATING));

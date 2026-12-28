@@ -6,18 +6,23 @@
 .next { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 3rem; position: relative; overflow: hidden; padding-bottom: 3.5rem; }
 .next .piece { width: clamp(12rem, 27vw, 24rem); align-self: end; margin-bottom: -7rem; }
 .next p { margin-top: 1rem; }
-.start { display: grid; grid-template: "sl ul ." "s u b" / 10rem minmax(0, 1fr) auto; gap: 0.35rem 0.75rem; max-width: 46rem; margin-top: 2rem; }
+.start { display: grid; grid-template: "sl ul ul" "s u u" "ll pl ." "l p b" / 10rem minmax(0, 1fr) auto; gap: 0.35rem 0.75rem; max-width: 46rem; margin-top: 2rem; }
 .start label { font-weight: 600; }
 .start label[for="site"] { grid-area: sl; }
 .start label[for="username"] { grid-area: ul; }
-.start select { grid-area: s; }
+.start #site { grid-area: s; }
 .start input { grid-area: u; }
+.start label[for="limit"] { grid-area: ll; }
+.start label[for="speed"] { grid-area: pl; }
+.start label:is([for="limit"], [for="speed"]) { margin-top: 0.5rem; }
+.start #limit { grid-area: l; }
+.start #speed { grid-area: p; }
 .start button { grid-area: b; }
 
 .recent { margin-top: 1.25rem; border-top: 2px solid var(--ink); }
-.recent a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--hatch-line); text-decoration: none; }
+.recent a { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--hatch-line); text-decoration: none; }
 .recent a:hover { background: var(--yellow); }
-.recent strong { font: 700 1.9rem/1.1 var(--tall); overflow-wrap: anywhere; min-width: 0; }
+.recent strong { font: 700 1.9rem/1.1 var(--tall); overflow-wrap: anywhere; flex: 1; min-width: 0; }
 .recent span { flex: none; }
 
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 3vw, 3rem); margin-top: 2.25rem; }
@@ -59,7 +64,7 @@ figcaption { font: 700 1.6rem/1.05 var(--tall); }
 @media (max-width: 700px) {
   .next { grid-template-columns: minmax(0, 1fr); padding-bottom: 2rem; }
   .next .piece { display: none; }
-  .start { grid-template: "sl" "s" "ul" "u" "b" / minmax(0, 1fr); }
+  .start { grid-template: "sl sl" "s s" "ul ul" "u u" "ll pl" "l p" "b b" / minmax(0, 1fr) minmax(0, 1.3fr); }
   .start label[for="username"], .start button { margin-top: 0.5rem; }
   .steps, .halves { grid-template-columns: minmax(0, 1fr); }
   .picture { height: 10rem; }

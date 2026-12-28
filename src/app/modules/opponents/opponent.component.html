@@ -10,7 +10,10 @@
     <div class="head band top">
       <div class="who">
         <a class="back" routerLink="/opponents">All opponents</a>
-        <h1>{{ person.name }}</h1>
+        <div class="title">
+          <app-player-photo [name]="person.name" [nickname]="nickname"></app-player-photo>
+          <h1>{{ person.name }}</h1>
+        </div>
         <p class="lead">{{ games.length }} {{ games.length === 1 ? 'game' : 'games' }} saved.
           <a routerLink="/add-opponent" [queryParams]="{ to: person.name }">Add games</a></p>
       </div>

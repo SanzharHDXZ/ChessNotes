@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { DownloadError, SITE_NAMES, Site, Speed, downloadGames, readUsername } from './game-download';
+import { PlayerPhotoComponent, chesscomAlias } from './chesscom-photo';
+import { DEFAULT_LIMIT, DEFAULT_SPEED, DownloadError, GAME_LIMITS, SITE_NAMES, SPEED_NAMES, Site, Speed, downloadGames, readUsername } from './game-download';
 import { OpponentStore, OpponentSummary } from './opponent-store.service';
 import { OpponentGame, PgnImport, PlayerOption, decodePgn, importPgn, listPlayers, nameKey, pickOpponentGames } from './pgn-import';
 
@@ -16,21 +17,24 @@ const isNamed = (key: string) => !key.startsWith('?');
 @Component({
   selector: 'app-add-opponent',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PlayerPhotoComponent],
   templateUrl: './add-opponent.component.html',
   styleUrls: ['./add-opponent.component.css']
 })
 export class AddOpponentComponent implements OnInit, OnDestroy {
   readonly gamesShown = GAMES_SHOWN;
+  readonly limits = GAME_LIMITS;
+  readonly speeds = Object.entries(SPEED_NAMES);
 
   opponents: OpponentSummary[] = [];
   site: Site = 'chesscom';
   username = '';
-  speed: Speed = 'blitz-rapid';
-  limit = 200;
+  speed = DEFAULT_SPEED;
+  limit = DEFAULT_LIMIT;
   download: AbortController | null = null;
 
-  source: 'site' | 'pgn' = 'site';
+  /** The same page serves two addresses: one for nicknames, one for PGN. */
+  readonly source: 'site' | 'pgn' = this.route.snapshot.data['source'] ?? 'site';
   /** Set when the page was opened to add games to someone already saved. */
   addingTo = '';
 
@@ -46,13 +50,14 @@ export class AddOpponentComponent implements OnInit, OnDestroy {
   selectedGames: OpponentGame[] = [];
   opponentName = '';
   private nameEdited = false;
+  /** The Chess.com account the games on review came from. */
+  chesscom?: string;
 
   constructor(private store: OpponentStore, private router: Router, private route: ActivatedRoute) {}
 
   async ngOnInit(): Promise<void> {
     const query = this.route.snapshot.queryParamMap;
     this.addingTo = query.get('to') ?? '';
-    if (query.get('from') === 'pgn') this.source = 'pgn';
     await this.attempt('Could not load your opponents. Check your connection and reload the page.', async () => {
       this.opponents = await this.store.list();
     });
@@ -60,6 +65,10 @@ export class AddOpponentComponent implements OnInit, OnDestroy {
     if (!username || this.error) return;
     this.site = query.get('site') === 'lichess' ? 'lichess' : 'chesscom';
     this.username = username;
+    const speed = query.get('speed') as Speed;
+    if (speed in SPEED_NAMES) this.speed = speed;
+    const limit = Number(query.get('limit'));
+    if (GAME_LIMITS.includes(limit)) this.limit = limit;
     await this.readFromSite();
   }
 
@@ -133,6 +142,7 @@ export class AddOpponentComponent implements OnInit, OnDestroy {
         this.progress = `Downloaded ${this.count(games)} of up to ${limit}…`);
     }, { username, nothingFound: `${username} has no rated games of this kind on ${SITE_NAMES[site]}.` });
     this.download = null;
+    if (this.review && site === 'chesscom') this.chesscom = username;
   }
 
   togglePlayer(key: string): void {
@@ -149,8 +159,9 @@ export class AddOpponentComponent implements OnInit, OnDestroy {
     if (!this.canSave) return;
     this.progress = 'Saving…';
     await this.attempt('Could not save the games. Check your connection and try again.', async () => {
-      const { opponent, added, alreadySaved } =
-        await this.store.save(this.opponentName, [...this.selectedKeys].filter(isNamed), this.selectedGames);
+      const aliases = [...this.selectedKeys].filter(isNamed);
+      if (this.chesscom && this.selectedKeys.has(nameKey(this.chesscom))) aliases.push(chesscomAlias(this.chesscom));
+      const { opponent, added, alreadySaved } = await this.store.save(this.opponentName, aliases, this.selectedGames);
       const message = `${this.count(added)} saved.` + (alreadySaved ? ` ${this.count(alreadySaved)} already there.` : '');
       await this.router.navigate(['/opponent'], { queryParams: { id: opponent.id }, state: { message } });
     });
@@ -159,6 +170,7 @@ export class AddOpponentComponent implements OnInit, OnDestroy {
 
   closeReview(): void {
     this.review = null;
+    this.chesscom = undefined;
     this.players = [];
     this.selectedKeys.clear();
     this.selectedGames = [];

@@ -1,19 +1,17 @@
 <main>
   <div class="head band">
     <a class="back" routerLink="/opponents">All opponents</a>
-    <h1>{{ addingTo ? 'Add games to ' + addingTo : 'Add opponent' }}</h1>
-    <p class="lead" *ngIf="!review">One game is enough to start, and you can add more later.</p>
+    <h1>{{ addingTo ? 'Add games to ' + addingTo : source === 'pgn' ? 'PGN files' : 'Add opponent' }}</h1>
+    <ng-container *ngIf="!review">
+      <p class="lead" *ngIf="source === 'site'">One game is enough to start, and you can add more later. Have a file? <a routerLink="/pgn" [queryParams]="addingTo ? { to: addingTo } : {}">Load PGN</a>.</p>
+      <p class="lead" *ngIf="source === 'pgn'">Load games from a tournament, a database or a Lichess study, then choose your opponent. One game is enough to start.</p>
+    </ng-container>
   </div>
 
   <div class="band body">
   <p class="notice error" role="alert" *ngIf="error">{{ error }}</p>
 
   <section *ngIf="!review">
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" [attr.aria-selected]="source === 'site'" [disabled]="!!progress" (click)="source = 'site'">Chess.com or Lichess</button>
-      <button type="button" role="tab" [attr.aria-selected]="source === 'pgn'" [disabled]="!!progress" (click)="source = 'pgn'">PGN</button>
-    </div>
-
     <form class="source" *ngIf="source === 'site'" (ngSubmit)="readFromSite()">
       <div class="fields">
         <label>Site
@@ -28,16 +26,12 @@
         </label>
         <label>Speed
           <select name="speed" [(ngModel)]="speed" [disabled]="!!progress">
-            <option value="blitz-rapid">Blitz and rapid</option>
-            <option value="rapid">Rapid</option>
-            <option value="blitz">Blitz</option>
-            <option value="bullet">Bullet</option>
-            <option value="any">All speeds</option>
+            <option *ngFor="let speed of speeds" [value]="speed[0]">{{ speed[1] }}</option>
           </select>
         </label>
         <label>Latest rated games
           <select name="limit" [(ngModel)]="limit" [disabled]="!!progress">
-            <option *ngFor="let size of [50, 100, 200, 500]" [ngValue]="size">{{ size }}</option>
+            <option *ngFor="let size of limits" [ngValue]="size">{{ size }}</option>
           </select>
         </label>
       </div>
@@ -69,7 +63,10 @@
   </section>
 
   <section class="review" *ngIf="review">
-    <h2>{{ count(review.games.length) }} read</h2>
+    <div class="loaded">
+      <app-player-photo *ngIf="chesscom" [name]="chesscom" [nickname]="chesscom"></app-player-photo>
+      <h2>{{ count(review.games.length) }} read</h2>
+    </div>
     <p class="muted" *ngIf="review.duplicates">{{ count(review.duplicates) }} repeated in the files and counted once.</p>
 
     <details *ngIf="review.skipped.length" [open]="!review.games.length">

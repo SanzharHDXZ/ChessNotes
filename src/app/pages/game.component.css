@@ -1,6 +1,8 @@
 main { padding-block: 0.75rem 2.5rem; background: var(--ink); color: var(--paper); }
 h1 { font-size: clamp(2.2rem, 4vw, 3.25rem); }
-h1 + p { margin-top: 0.4rem; }
+.who { --photo: 4rem; display: flex; align-items: center; gap: 1rem; }
+.who h1 { min-width: 0; }
+.who + p { margin-top: 0.4rem; }
 .missing { padding-block: 3rem; }
 
 /* Keeps its height when empty, so the moves do not jump. */

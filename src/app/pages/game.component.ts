@@ -4,15 +4,17 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Color } from '../chess-logic/models';
 import { DiagramComponent } from '../modules/chess-board/diagram.component';
 import { BotMove, DEFAULT_RATING, OpponentBot, PlayedMoves, collectPlayedMoves, estimateRating } from '../modules/opponents/bot';
+import { PlayerPhotoComponent, chesscomNickname } from '../modules/opponents/chesscom-photo';
+import { FAMOUS_PLAYERS, FamousMoves } from '../modules/opponents/famous';
 import { MAX_RATING, MIN_RATING, MaiaService } from '../modules/opponents/maia.service';
 import { OpponentBoardComponent } from '../modules/opponents/opponent-board.component';
 import { OpponentStore } from '../modules/opponents/opponent-store.service';
 
-/** A practice game against a saved opponent's bot. */
+/** A practice game against the bot of a saved opponent or of a famous player. */
 @Component({
   selector: 'app-game',
   standalone: true,
-  imports: [CommonModule, RouterLink, DiagramComponent, OpponentBoardComponent],
+  imports: [CommonModule, RouterLink, DiagramComponent, OpponentBoardComponent, PlayerPhotoComponent],
   templateUrl: './game.component.html',
   styleUrls: ['./game.component.css']
 })
@@ -20,7 +22,9 @@ export class GameComponent implements OnInit {
   @ViewChild(OpponentBoardComponent) board?: OpponentBoardComponent;
 
   readonly opponentId = this.route.snapshot.queryParamMap.get('opponent');
+  readonly famous = FAMOUS_PLAYERS.find(({ id }) => id === this.route.snapshot.queryParamMap.get('famous'));
   name = '';
+  nickname?: string;
   rating = DEFAULT_RATING;
   botColor = Color.Black;
   bot: OpponentBot | null = null;
@@ -35,16 +39,20 @@ export class GameComponent implements OnInit {
   notFound = false;
   moveFailed = false;
 
-  constructor(private route: ActivatedRoute, private store: OpponentStore, private maia: MaiaService) {}
+  constructor(private route: ActivatedRoute, private store: OpponentStore, private famousMoves: FamousMoves, private maia: MaiaService) {}
 
   async ngOnInit(): Promise<void> {
-    if (!this.opponentId) {
+    if (!this.opponentId && !this.famous) {
       this.notFound = true;
       return;
     }
     const query = this.route.snapshot.queryParamMap;
     this.botColor = query.get('color') === 'black' ? Color.White : Color.Black;
-    await this.prepare(this.opponentId, Number(query.get('rating')));
+    await this.prepare(Number(query.get('rating')));
+  }
+
+  get title(): string {
+    return this.famous ? `${this.name}’s openings` : this.name || 'Opponent';
   }
 
   get playerSide(): string {
@@ -70,43 +78,58 @@ export class GameComponent implements OnInit {
   }
 
   onThinking(thinking: boolean): void {
-    this.status = thinking ? `${this.name} is thinking…` : '';
+    this.status = thinking ? `${this.famous ? 'The bot' : this.name} is thinking…` : '';
   }
 
   onPlayed({ move, played, seen }: BotMove): void {
+    const games = `${this.famous ? 'Lichess' : 'saved'} ${seen === 1 ? 'game' : 'games'}`;
     if (played) {
-      this.lastMove = `${move.san}: played in ${played} of ${seen} saved ${seen === 1 ? 'game' : 'games'} from this position.`;
+      this.lastMove = `${move.san}: played in ${played} of ${seen} ${games} from this position.`;
+    } else if (seen) {
+      this.lastMove = `${move.san}: chosen by Maia. ${this.name} played something else here in ${seen} ${games}.`;
     } else {
-      this.lastMove = seen
-        ? `${move.san}: chosen by Maia. ${this.name} played something else here in ${seen} saved ${seen === 1 ? 'game' : 'games'}.`
-        : `${move.san}: chosen by Maia. This position is not in the saved games.`;
+      // The famous players' files leave out positions met only once.
+      this.lastMove = `${move.san}: chosen by Maia. ${this.famous ? 'This position is new or came up only once in the' : 'This position is not in the saved'} games.`;
     }
   }
 
   onFailed(error: unknown): void {
     console.error('The bot could not move', error);
     this.moveFailed = true;
-    this.error = `${this.name} could not move.`;
+    this.error = `${this.famous ? 'The bot' : this.name} could not move.`;
   }
 
-  private async prepare(opponentId: string, asked: number): Promise<void> {
+  /** The moves the bot repeats, or null when there is no such opponent. */
+  private async loadMoves(askedRating?: number): Promise<PlayedMoves | null> {
+    if (this.famous) {
+      this.name = this.famous.name;
+      // They are all rated above the highest level Maia knows.
+      this.rating = askedRating ?? MAX_RATING;
+      return this.famousMoves.load(this.famous.id);
+    }
+    const [opponents, games] = await Promise.all([this.store.list(), this.store.games(this.opponentId!)]);
+    const opponent = opponents.find(({ id }) => id === this.opponentId);
+    if (!opponent) return null;
+    this.name = opponent.name;
+    this.nickname = chesscomNickname(opponent.aliases, games);
+    this.rating = askedRating ?? estimateRating(games) ?? DEFAULT_RATING;
+    return collectPlayedMoves(games);
+  }
+
+  private async prepare(asked: number): Promise<void> {
     this.error = '';
     const askedRating = asked >= MIN_RATING && asked <= MAX_RATING ? asked : undefined;
-    let played: PlayedMoves;
+    let played: PlayedMoves | null;
     try {
-      this.status = 'Loading saved games…';
-      const [opponents, games] = await Promise.all([this.store.list(), this.store.games(opponentId)]);
-      const opponent = opponents.find(({ id }) => id === opponentId);
-      if (!opponent) {
+      this.status = this.famous ? 'Loading their moves…' : 'Loading saved games…';
+      played = await this.loadMoves(askedRating);
+      if (!played) {
         this.notFound = true;
         return;
       }
-      this.name = opponent.name;
-      this.rating = askedRating ?? estimateRating(games) ?? DEFAULT_RATING;
-      played = await collectPlayedMoves(games);
     } catch (error) {
-      console.error('Could not load the saved games', error);
-      this.error = 'Could not load the saved games. Check your connection and try again.';
+      console.error('Could not load the games', error);
+      this.error = `Could not load ${this.famous ? 'their moves' : 'the saved games'}. Check your connection and try again.`;
       return;
     }
     try {

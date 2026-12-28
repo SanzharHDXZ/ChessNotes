@@ -38,6 +38,10 @@ body {
   font: 400 1.0625rem/1.5 Sofia, "Helvetica Neue", Arial, sans-serif;
   overflow-x: clip;
 }
+/* On phones the menu of a signed-in person has two rows. */
+@media (max-width: 600px) {
+  body:has(nav .pages) { --header: 104px; }
+}
 /* The game is played on a dark table. */
 body:has(app-game) { --bar: var(--ink); --bar-ink: var(--paper); --bar-glass: #f58cab; background: var(--ink); }
 

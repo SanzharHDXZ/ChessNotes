@@ -1,17 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PlayerPhotoComponent, chesscomNickname } from './chesscom-photo';
 import { LocalOpponents } from './local-opponents.service';
 import { OpponentStore, OpponentSummary } from './opponent-store.service';
 
 @Component({
   selector: 'app-opponents',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PlayerPhotoComponent],
   templateUrl: './opponents.component.html',
   styleUrls: ['./opponents.component.css']
 })
 export class OpponentsComponent implements OnInit {
+  readonly nickname = chesscomNickname;
   opponents: OpponentSummary[] | null = null;
   /** Opponents saved in this browser before accounts existed. */
   onlyHere = 0;

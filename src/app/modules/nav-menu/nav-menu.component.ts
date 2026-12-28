@@ -20,11 +20,15 @@ import { ChatComponent } from './chat.component';
             <path class="paper" d="M84 28H77V38H67V51H77V60C57 58 42 65 42 81 42 97 56 102 60 115H84ZM84 121H55L48 136H84Z"/>
             <path class="ink" d="M84 28H91V38H101V51H91V60C111 58 126 65 126 81 126 97 112 102 108 115H84ZM84 121H113L120 136H84Z"/>
           </svg>
-          <span [class.collapses]="account()">ChessNotes</span>
+          <span>ChessNotes</span>
         </a>
 
         <ng-container *ngIf="account() as person">
-          <a class="page" routerLink="/opponents" routerLinkActive="active">Opponents</a>
+          <div class="pages">
+            <a class="page" routerLink="/opponents" routerLinkActive="active">Opponents</a>
+            <a class="page" routerLink="/pgn" routerLinkActive="active">PGN</a>
+            <a class="page" routerLink="/grandmasters" routerLinkActive="active">Grandmasters</a>
+          </div>
           <button *ngIf="chatEnabled" type="button" (click)="isChatOpen = !isChatOpen">Chat</button>
           <span class="name" [title]="person.name">{{ person.name }}</span>
           <button type="button" class="link" (click)="signOut()">Log out</button>
@@ -41,7 +45,7 @@ import { ChatComponent } from './chat.component';
     <div class="content"><router-outlet></router-outlet></div>
 
     <footer class="band">
-      <p>ChessNotes is open source under AGPL-3.0. <a href="https://github.com/SanzharHDXZ/ChessNotes" target="_blank" rel="noopener">Source code</a></p>
+      <p>ChessNotes is open source under AGPL-3.0. <a href="https://github.com/SanzharHDXZ/ChessNotes" target="_blank" rel="noopener">Source code</a>. Not affiliated with Chess.com or Lichess.</p>
       <p>New positions are played by <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a> by CSSLab, University of Toronto, also under AGPL-3.0.</p>
     </footer>
   `,
