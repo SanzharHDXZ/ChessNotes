@@ -1,31 +1,53 @@
-import { NgModule } from "@angular/core";
-import { RouterModule, Routes } from "@angular/router";
-import { ChessBoardComponent } from "../modules/chess-board/chess-board.component";
-import { ComputerModeComponent } from "../modules/computer-mode/computer-mode.component";
-import { HomeComponent } from '../modules/nav-menu/home.component';
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { signedIn, signedOut } from '../account/auth.guards';
+import { HomeComponent } from '../pages/home.component';
 
+// Paths have one segment, because the page loads its files relative to its own address.
 const routes: Routes = [
-    { path: '', redirectTo: '/home', pathMatch: 'full' },
-    { path: 'home', component: HomeComponent },
-    { path: "against-friend", component: ChessBoardComponent, title: "Play against friend" },
-    { path: "against-computer", component: ComputerModeComponent, title: "Play against computer" },
-    {
-        path: 'opponents',
-        loadComponent: () => import('../modules/opponents/opponents.component').then(m => m.OpponentsComponent),
-        title: 'Opponents'
-    },
-    {
-        path: 'play-opponent',
-        loadComponent: () => import('../modules/opponents/opponent-game.component').then(m => m.OpponentGameComponent),
-        title: 'Play opponent'
-    },
-    { path: 'computer-mode', component: ComputerModeComponent },
-    { path: '**', redirectTo: '/home' },
-    
+  { path: '', redirectTo: '/home', pathMatch: 'full' },
+  { path: 'home', component: HomeComponent, title: 'ChessNotes' },
+  {
+    path: 'sign-in',
+    canActivate: [signedOut],
+    loadComponent: () => import('../account/sign-in.component').then(m => m.SignInComponent),
+    title: 'Log in | ChessNotes'
+  },
+  {
+    path: 'opponents',
+    canActivate: [signedIn],
+    loadComponent: () => import('../modules/opponents/opponents.component').then(m => m.OpponentsComponent),
+    title: 'Opponents | ChessNotes'
+  },
+  {
+    path: 'add-opponent',
+    canActivate: [signedIn],
+    loadComponent: () => import('../modules/opponents/add-opponent.component').then(m => m.AddOpponentComponent),
+    title: 'Add opponent | ChessNotes'
+  },
+  {
+    path: 'opponent',
+    canActivate: [signedIn],
+    loadComponent: () => import('../modules/opponents/opponent.component').then(m => m.OpponentComponent),
+    title: 'Opponent | ChessNotes'
+  },
+  {
+    path: 'play',
+    canActivate: [signedIn],
+    loadComponent: () => import('../pages/play.component').then(m => m.PlayComponent),
+    title: 'Play | ChessNotes'
+  },
+  {
+    path: 'game',
+    canActivate: [signedIn],
+    loadComponent: () => import('../pages/game.component').then(m => m.GameComponent),
+    title: 'Game | ChessNotes'
+  },
+  { path: '**', redirectTo: '/home' }
 ];
 
 @NgModule({
-    imports: [RouterModule.forRoot(routes)],
-    exports: [RouterModule]
+  imports: [RouterModule.forRoot(routes, { scrollPositionRestoration: 'enabled' })],
+  exports: [RouterModule]
 })
 export class AppRoutingModule { }

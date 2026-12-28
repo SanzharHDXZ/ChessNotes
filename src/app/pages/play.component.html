@@ -1,0 +1,37 @@
+<main class="page">
+  <h1>Play</h1>
+
+  <section class="card">
+    <h2>An opponent you are preparing for</h2>
+    <p class="muted">The bot repeats the moves from their saved games.</p>
+    <p role="alert" *ngIf="failed">Could not load your opponents. <button type="button" (click)="ngOnInit()">Try again</button></p>
+    <p role="status" *ngIf="!opponents && !failed">Loading…</p>
+    <div class="actions" *ngIf="opponents">
+      <a class="button" *ngFor="let opponent of opponents" routerLink="/opponent" [queryParams]="{ id: opponent.id }">{{ opponent.name }}</a>
+      <a class="button" [class.primary]="!opponents.length" routerLink="/add-opponent">Add opponent</a>
+    </div>
+  </section>
+
+  <form class="card" (ngSubmit)="playComputer()">
+    <h2>The computer</h2>
+    <p class="muted">Maia plays like a person of the level you choose, mistakes included.</p>
+    <fieldset>
+      <legend>Level</legend>
+      <label *ngFor="let level of levels">
+        <input type="radio" name="rating" [value]="level.rating" [(ngModel)]="rating"> {{ level.name }} <span class="muted">{{ level.rating }}</span>
+      </label>
+    </fieldset>
+    <fieldset>
+      <legend>You play</legend>
+      <label><input type="radio" name="color" value="white" [(ngModel)]="color"> White</label>
+      <label><input type="radio" name="color" value="black" [(ngModel)]="color"> Black</label>
+    </fieldset>
+    <button type="submit" class="primary">Start game</button>
+  </form>
+
+  <section class="card">
+    <h2>A friend</h2>
+    <p class="muted">Take turns on this device.</p>
+    <div class="actions"><a class="button primary" routerLink="/game" [queryParams]="{ with: 'friend' }">Start game</a></div>
+  </section>
+</main>

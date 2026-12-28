@@ -1,0 +1,5 @@
+{
+  // Angular 16 needs TypeScript 5.1. The editor's own newer version reports false errors in tsconfig.json.
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true
+}

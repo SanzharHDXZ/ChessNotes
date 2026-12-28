@@ -1,42 +1,17 @@
-<div class="move-list-container">
-    <div class="move-list-header">
-        <span>Move History</span>
+<div class="moves" #list>
+    <p *ngIf="!moveList.length" class="muted">Moves appear here.</p>
+    <div *ngFor="let move of moveList; let moveNumber = index" class="row">
+        <span class="number">{{moveNumber + 1}}.</span>
+        <button type="button" class="move" [class.current-move]="moveNumber * 2 + 1 === gameHistoryPointer"
+            (click)="showPreviousPosition(moveNumber * 2 + 1)">{{move[0]}}</button>
+        <button type="button" *ngIf="move[1]" class="move" [class.current-move]="moveNumber * 2 + 2 === gameHistoryPointer"
+            (click)="showPreviousPosition(moveNumber * 2 + 2)">{{move[1]}}</button>
     </div>
-    
-    <div class="move-list">
-        <div *ngFor="let move of moveList; let moveNumber = index" class="row">
-            <div class="move-number">{{moveNumber + 1}}.</div>
+</div>
 
-            <div class="move" [ngClass]="{'current-move': moveNumber * 2 + 1 === gameHistoryPointer}"
-                (click)="showPreviousPosition(moveNumber * 2 + 1)">
-                {{move[0]}}
-            </div>
-
-            <div *ngIf="move[1]" class="move" [ngClass]="{'current-move': moveNumber * 2 + 2 === gameHistoryPointer}"
-                (click)="showPreviousPosition(moveNumber * 2 + 2)">
-                {{move[1]}}
-            </div>
-        </div>
-    </div>
-    
-    <div class="navigation-buttons">
-        <button class="nav-button" [disabled]="gameHistoryPointer === 0" (click)="showPreviousPosition(0)">
-            <mat-icon>first_page</mat-icon>
-        </button>
-
-        <button class="nav-button" [disabled]="gameHistoryPointer === 0"
-            (click)="showPreviousPosition(gameHistoryPointer - 1)">
-            <mat-icon>navigate_before</mat-icon>
-        </button>
-
-        <button class="nav-button" [disabled]="gameHistoryPointer === gameHistoryLength - 1"
-            (click)="showPreviousPosition(gameHistoryPointer + 1)">
-            <mat-icon>navigate_next</mat-icon>
-        </button>
-
-        <button class="nav-button" [disabled]="gameHistoryPointer === gameHistoryLength - 1"
-            (click)="showPreviousPosition(gameHistoryLength - 1)">
-            <mat-icon>last_page</mat-icon>
-        </button>
-    </div>
+<div class="steps">
+    <button type="button" aria-label="First position" [disabled]="gameHistoryPointer === 0" (click)="showPreviousPosition(0)">«</button>
+    <button type="button" aria-label="Previous move" [disabled]="gameHistoryPointer === 0" (click)="showPreviousPosition(gameHistoryPointer - 1)">‹</button>
+    <button type="button" aria-label="Next move" [disabled]="gameHistoryPointer === gameHistoryLength - 1" (click)="showPreviousPosition(gameHistoryPointer + 1)">›</button>
+    <button type="button" aria-label="Latest position" [disabled]="gameHistoryPointer === gameHistoryLength - 1" (click)="showPreviousPosition(gameHistoryLength - 1)">»</button>
 </div>

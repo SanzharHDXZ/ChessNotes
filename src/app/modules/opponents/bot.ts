@@ -4,6 +4,9 @@ import { positionKey } from './openings';
 import { ProfileGame } from './profile';
 
 /** For each position the opponent has met: how often they played each move. */
+/** For opponents whose games carry no ratings. */
+export const DEFAULT_RATING = 1500;
+
 export type PlayedMoves = Map<string, Map<string, number>>;
 
 export interface BotMove {

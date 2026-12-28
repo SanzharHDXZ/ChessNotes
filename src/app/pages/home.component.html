@@ -1,0 +1,65 @@
+<main class="page">
+  <section class="hero">
+    <h1>Prepare for your next opponent</h1>
+    <p>Load their games, see what they play, then practise against a bot that repeats their openings.</p>
+
+    <form *ngIf="account()" class="start" (ngSubmit)="prepare()">
+      <select name="site" aria-label="Site" [(ngModel)]="site">
+        <option value="chesscom">Chess.com</option>
+        <option value="lichess">Lichess</option>
+      </select>
+      <input type="text" name="username" aria-label="Opponent's nickname" placeholder="Opponent's nickname"
+        autocomplete="off" autocapitalize="none" spellcheck="false" [(ngModel)]="username">
+      <button type="submit" class="primary" [disabled]="!username.trim()">Get games</button>
+    </form>
+    <p *ngIf="account()" class="muted">No nickname? <a routerLink="/add-opponent" [queryParams]="{ from: 'pgn' }">Use a PGN file</a> instead.</p>
+
+    <div *ngIf="account() === null" class="actions">
+      <a class="button primary" routerLink="/sign-in" [queryParams]="{ mode: 'signup' }">Create a free account</a>
+      <a class="button" routerLink="/sign-in">Log in</a>
+    </div>
+  </section>
+
+  <section *ngIf="account() && recent.length">
+    <div class="heading">
+      <h2>Your opponents</h2>
+      <a routerLink="/opponents">See all</a>
+    </div>
+    <ul class="recent">
+      <li *ngFor="let opponent of recent">
+        <a class="card" routerLink="/opponent" [queryParams]="{ id: opponent.id }">
+          <strong>{{ opponent.name }}</strong>
+          <span class="muted">{{ opponent.games }} {{ opponent.games === 1 ? 'game' : 'games' }}</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <ng-container *ngIf="account() === null">
+    <section>
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Add games.</strong> Enter a Chess.com or Lichess nickname, or use PGN from any tournament.</li>
+        <li><strong>Read the profile.</strong> Openings, results and habits, each marked by how far you can trust it.</li>
+        <li><strong>Play the bot.</strong> It repeats their moves in the opening. After that, Maia plays like a person of their rating.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>What players say</h2>
+      <figure class="card">
+        <blockquote>As an active tournament player, I constantly prepare for them and ChessNotes has become an indispensable tool for me. Before the start of a tournament, I use this website to study the style of my future opponent. I like that I do not need to analyze a lot of data, but practice. This saves a lot of time and makes preparation more interesting!</blockquote>
+        <figcaption class="muted">Bakhytzhan Madiyar, rating 1945</figcaption>
+      </figure>
+      <figure class="card">
+        <blockquote>I am not a professional player, but chess is my hobby. Chessnotes gave me the opportunity to play with elite chess players, and most importantly, it increased my interest in chess! Thanks to Chessnotes, I no longer sit 24/7 in Lichess, monitoring strong chess players. Thank you very much!</blockquote>
+        <figcaption class="muted">Zhalgasbayev Arman</figcaption>
+      </figure>
+    </section>
+  </ng-container>
+
+  <footer class="muted">
+    ChessNotes is open source under AGPL-3.0:
+    <a href="https://github.com/SanzharHDXZ/ChessNotes" target="_blank" rel="noopener">source code</a>.
+  </footer>
+</main>

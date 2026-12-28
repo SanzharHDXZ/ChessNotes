@@ -1,0 +1,6 @@
+h1 { margin-bottom: 1.25rem; }
+.card .actions { margin-top: 0.9rem; }
+.card [role] { margin-top: 0.75rem; }
+fieldset { margin: 0.9rem 0; }
+fieldset label { display: inline-flex; align-items: center; gap: 0.4rem; margin-right: 1.25rem; padding: 0.35rem 0; cursor: pointer; }
+.actions .button { overflow-wrap: anywhere; }

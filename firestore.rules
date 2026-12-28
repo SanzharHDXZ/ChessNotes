@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Everyone can read and change only their own opponents.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{account}/opponents/{opponent} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == account;
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['name', 'aliases', 'games', 'updated'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.games is int;
+
+      match /batches/{batch} {
+        allow read, delete: if isOwner();
+        allow create: if isOwner()
+          && request.resource.data.keys().hasOnly(['games'])
+          && request.resource.data.games is string;
+      }
+    }
+  }
+}

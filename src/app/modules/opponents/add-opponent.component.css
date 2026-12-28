@@ -1,0 +1,30 @@
+.intro { color: var(--muted); margin: 0.5rem 0 1.5rem; }
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+}
+.drop:hover, .drop.dragging, .drop:focus-within { border-color: #4da3ff; background: #1a232d; }
+.drop span { color: var(--muted); }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+.field-label { display: block; margin: 1.25rem 0 0.35rem; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.9rem; margin-bottom: 1rem; }
+.fields label { display: flex; flex-direction: column; gap: 0.35rem; }
+textarea { resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9rem; }
+.card .actions { margin-top: 1rem; }
+
+fieldset { margin-top: 1.25rem; }
+.player { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; cursor: pointer; }
+.player span:first-of-type { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.summary { margin-top: 1rem; }
+
+details { margin-top: 0.5rem; }
+summary { cursor: pointer; }
+.skipped { margin: 0.5rem 0 0 1.25rem; color: var(--muted); overflow-wrap: anywhere; }

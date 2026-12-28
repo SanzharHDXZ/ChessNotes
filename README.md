@@ -13,14 +13,17 @@ ChessNotes is a chess training application that enables users to create personal
 ## Features
 1. **Personalized AI Opponents** – Train against AI mimicking real Chess.com players.
 2. **Data-Driven Training** – Analyze past games to improve your play.
-3. **Stockfish Integration** – Leverage the strongest chess engine for training.
+3. **Human-like Computer** – Play Maia at the level you choose, right in the browser.
 4. **Comfortable Interface** – User-friendly design for a smooth experience.
-5. **Single-Player Mode** – Play against AI in a solo training environment.
+5. **Your Account** – Sign in with email, Google or Facebook and find your opponents on any device.
+6. **Play a Friend** – Take turns on one device.
 
 ## Technology Stack
 
-1. **Backend:** Python, Chess.com API, Kaggle, Gemini AI, Stockfish
-2. **Frontend:** HTML, CSS, TypeScript, JavaScript
+1. **Frontend:** Angular, TypeScript
+2. **Accounts and storage:** Firebase Authentication, Cloud Firestore
+3. **Bot:** Maia-3 with ONNX Runtime Web, chess.js
+4. **Games:** Chess.com and Lichess public APIs
 
 ## Screenshots
 
@@ -41,24 +44,28 @@ ChessNotes is a chess training application that enables users to create personal
  npm install
 ```
 
-### Configure Google API
-Edit `gemini.service.ts`:
-```typescript
-private baseUrl = 'https://generativelanguage.googleapis.com/v1beta';
-private apiKey = ' '; // Replace with your actual API key
+### Set Up Firebase
+1. Create a [Firebase](https://console.firebase.google.com) project with a web app and put its config in `src/environments/environment.ts`. These values are public by design.
+2. In **Authentication → Sign-in method**, turn on Email/Password, Google and Facebook. In **Settings → Authorized domains**, add the addresses you use, including `localhost`.
+3. Create a **Firestore Database**, then publish the access rules: `firebase deploy --only firestore:rules`
+
+To try the site without a Firebase project, run these in two terminals. The first one needs the Firebase CLI and Java.
+```sh
+ npm run emulators
+ npm run start:emulators
 ```
 
 ### Run the Project
 ```sh
- ng serve
+ npm start
 ```
 
 ---
 
 ## Usage
-1. Log into your account.
-2. Open **Opponents** and enter your opponent's Chess.com or Lichess nickname.
-3. Look at their profile, then press **Play**.
+1. Create an account or log in.
+2. Enter your opponent's Chess.com or Lichess nickname, or add their games from PGN.
+3. Look at their profile, then press **Start game**.
 4. Enjoy the game!
 
 For a full guide, check out the [video tutorial](https://www.youtube.com/watch?v=-IBRAcVGVZY).
@@ -67,7 +74,7 @@ For a full guide, check out the [video tutorial](https://www.youtube.com/watch?v
 
 ## Limitations
 - Requires an active internet connection.
-- Currently supports only single-player mode.
+- Playing a friend works only on one device.
 
 ---
 

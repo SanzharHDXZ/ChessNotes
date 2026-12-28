@@ -1,135 +1,51 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatToolbarModule } from "@angular/material/toolbar";
-import { MatButtonModule } from "@angular/material/button";
-import { Router, NavigationEnd, RouterModule } from '@angular/router';
-import { MatDialog, MatDialogModule } from "@angular/material/dialog";
-import { PlayAgainstComputerDialogComponent } from '../play-against-computer-dialog/play-against-computer-dialog.component';
-import { PlayOptionsDialogComponent } from './play-options-dialog.component';
+import { Component } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '../../account/auth.service';
 import { ChatComponent } from './chat.component';
-import { AuthDialogComponent } from './auth-dialog.component';
-import { AuthService } from './auth.service';
-import { Subscription } from 'rxjs';
-import { filter } from 'rxjs/operators';
-import { ChessUsernameDialogComponent } from './chesscom-username-dialog';
 
 @Component({
   selector: 'app-nav-menu',
+  standalone: true,
+  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, ChatComponent],
   template: `
-    <nav class="nav-wrapper">
-      <div class="nav-content">
-        <div class="logo-section">
-          <img src="assets/images/chess-logo.webp" alt="ChessNote" class="logo">
-          <span class="site-name" routerLink="/home">ChessNotes</span>
-        </div>
-        
-        <div class="nav-items">
-          <a routerLink="/home" routerLinkActive="active">Home</a>
-          <a (click)="openPlayOptions()" routerLinkActive="active">Play</a>
-          <a routerLink="/opponents" routerLinkActive="active">Opponents</a>
-          <a *ngIf="chatEnabled" (click)="toggleChat()">Chat</a>
-        </div>
+    <header>
+      <nav aria-label="Main">
+        <a class="brand" routerLink="/home">
+          <img src="assets/images/chess-logo.webp" alt="" width="32" height="32">
+          <span [class.collapses]="account()">ChessNotes</span>
+        </a>
 
-        <div class="auth-section">
-          <ng-container *ngIf="!(currentUser$ | async); else userInfo">
-            <button class="login-btn" (click)="openAuthDialog('login')">Login</button>
-            <button class="signup-btn" (click)="openAuthDialog('signup')">Sign Up</button>
-          </ng-container>
-          
-          <ng-template #userInfo>
-            <span class="username">{{ (currentUser$ | async)?.username }}</span>
-            <button class="login-btn" (click)="logout()">Logout</button>
-          </ng-template>
-        </div>
-      </div>
-    </nav>
+        <ng-container *ngIf="account() as person">
+          <a routerLink="/opponents" routerLinkActive="active">Opponents</a>
+          <a routerLink="/play" routerLinkActive="active">Play</a>
+          <button *ngIf="chatEnabled" type="button" (click)="isChatOpen = !isChatOpen">Chat</button>
+          <span class="name" [title]="person.name">{{ person.name }}</span>
+          <button type="button" (click)="signOut()">Log out</button>
+        </ng-container>
+
+        <ng-container *ngIf="account() === null">
+          <a class="end" routerLink="/sign-in">Log in</a>
+          <a class="button primary" routerLink="/sign-in" [queryParams]="{ mode: 'signup' }">Sign up</a>
+        </ng-container>
+      </nav>
+    </header>
 
     <app-chat *ngIf="chatEnabled" [isOpen]="isChatOpen"></app-chat>
     <router-outlet></router-outlet>
   `,
-  styleUrls: ['./nav-menu.component.css'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    MatToolbarModule, 
-    MatButtonModule, 
-    RouterModule, 
-    MatDialogModule, 
-    ChatComponent
-  ]
+  styleUrls: ['./nav-menu.component.css']
 })
-export class NavMenuComponent implements OnInit, OnDestroy {
-  currentUser$ = this.authService.currentUser$;
-  showPlayMenu = false;
+export class NavMenuComponent {
+  readonly account = this.auth.account;
   isChatOpen = false;
   /** The chat needs a Gemini key kept on a server, so it stays hidden until there is one. */
   readonly chatEnabled: boolean = false;
-  private routerSubscription?: Subscription;
 
-  constructor(
-    private dialog: MatDialog, 
-    private router: Router,
-    private authService: AuthService
-  ) {}
+  constructor(private auth: AuthService, private router: Router) {}
 
-  ngOnInit(): void {
-    this.routerSubscription = this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd)
-    ).subscribe((event) => {
-      if (event.url !== '/against-computer') {
-        this.isChatOpen = false;
-      }
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.routerSubscription?.unsubscribe();
-  }
-
-  public toggleChat(): void {
-    this.isChatOpen = !this.isChatOpen;
-  }
-
-  public openAuthDialog(mode: 'login' | 'signup'): void {
-    const dialogRef = this.dialog.open(AuthDialogComponent, {
-      width: '400px',
-      data: { isLogin: mode === 'login' },
-      panelClass: 'dark-theme-dialog'
-    });
-    
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        console.log('Authentication successful');
-      }
-    });
-  }
-
-  public logout(): void {
-    this.authService.logout();
-  }
-
-  public openPlayOptions(): void {
-    //if (!this.authService.isLoggedIn()) {
-      //this.openAuthDialog('login');
-      //return;
-    //}
-  
-    const dialogRef = this.dialog.open(ChessUsernameDialogComponent, {
-      width: '400px',
-      data: { opponent: 'computer', stockfishStrength: 1 }
-    });
-  
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.dialog.open(PlayAgainstComputerDialogComponent, {
-          width: '400px',
-          data: { 
-            // Changed from result.username to result.nickname to be consistent
-            chessUsername: result.nickname, 
-            stockfishStrength: result.stockfishStrength || 1
-          }
-        });
-      }
-    });
+  async signOut(): Promise<void> {
+    await this.auth.signOut();
+    await this.router.navigateByUrl('/home');
   }
 }

@@ -4,7 +4,6 @@ import { Color, FENChar } from 'src/app/chess-logic/models';
 import { ChessBoardComponent } from '../chess-board/chess-board.component';
 import { ChessBoardService } from '../chess-board/chess-board.service';
 import { MoveListComponent } from '../nav-menu/move-list.component';
-import { ChessPlayerService } from '../nav-menu/player.service';
 import { BotMove, OpponentBot } from './bot';
 
 /** The usual board, with the opponent's bot playing one side. */
@@ -13,7 +12,7 @@ import { BotMove, OpponentBot } from './bot';
   standalone: true,
   imports: [CommonModule, MoveListComponent],
   templateUrl: '../chess-board/chess-board.component.html',
-  styleUrls: ['../chess-board/chess-board.component.css', './opponent-board.component.css']
+  styleUrls: ['../chess-board/chess-board.component.css']
 })
 export class OpponentBoardComponent extends ChessBoardComponent implements OnInit {
   @Input({ required: true }) bot!: OpponentBot;
@@ -28,7 +27,7 @@ export class OpponentBoardComponent extends ChessBoardComponent implements OnIni
   private destroyed = false;
 
   constructor() {
-    super(inject(ChessBoardService), inject(ChessPlayerService));
+    super(inject(ChessBoardService));
   }
 
   override ngOnInit(): void {

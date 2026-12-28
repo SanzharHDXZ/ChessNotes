@@ -1,0 +1,114 @@
+<main class="page">
+  <a class="back" routerLink="/opponents">All opponents</a>
+  <h1>{{ addingTo ? 'Add games to ' + addingTo : 'Add opponent' }}</h1>
+  <p class="intro">One game is enough to start, and you can add more later.</p>
+
+  <p class="notice error" role="alert" *ngIf="error">{{ error }}</p>
+
+  <section class="card" *ngIf="!review">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" [attr.aria-selected]="source === 'site'" [disabled]="!!progress" (click)="source = 'site'">Chess.com or Lichess</button>
+      <button type="button" role="tab" [attr.aria-selected]="source === 'pgn'" [disabled]="!!progress" (click)="source = 'pgn'">PGN</button>
+    </div>
+
+    <form *ngIf="source === 'site'" (ngSubmit)="readFromSite()">
+      <div class="fields">
+        <label>Site
+          <select name="site" [(ngModel)]="site" [disabled]="!!progress">
+            <option value="chesscom">Chess.com</option>
+            <option value="lichess">Lichess</option>
+          </select>
+        </label>
+        <label>Nickname
+          <input type="text" name="username" [(ngModel)]="username" [disabled]="!!progress"
+            autocomplete="off" autocapitalize="none" spellcheck="false">
+        </label>
+        <label>Speed
+          <select name="speed" [(ngModel)]="speed" [disabled]="!!progress">
+            <option value="blitz-rapid">Blitz and rapid</option>
+            <option value="rapid">Rapid</option>
+            <option value="blitz">Blitz</option>
+            <option value="bullet">Bullet</option>
+            <option value="any">All speeds</option>
+          </select>
+        </label>
+        <label>Latest rated games
+          <select name="limit" [(ngModel)]="limit" [disabled]="!!progress">
+            <option *ngFor="let size of [50, 100, 200, 500]" [ngValue]="size">{{ size }}</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary" [disabled]="!username.trim() || !!progress">Get games</button>
+        <button type="button" *ngIf="download" (click)="download.abort()">Cancel</button>
+        <span role="status" *ngIf="progress">{{ progress }}</span>
+      </div>
+    </form>
+
+    <ng-container *ngIf="source === 'pgn'">
+    <label class="drop" [class.dragging]="isDragging"
+      (dragover)="onDragOver($event)" (dragleave)="isDragging = false" (drop)="onDrop($event)">
+      <input #files type="file" class="file-input" multiple accept=".pgn,.txt" [disabled]="!!progress" (change)="onFilesChosen(files)">
+      <strong>Choose PGN files</strong>
+      <span>or drop them here</span>
+    </label>
+
+    <label class="field-label" for="pgn-text">Or paste PGN</label>
+    <textarea id="pgn-text" rows="6" spellcheck="false" [(ngModel)]="pgnText" placeholder="1. e4 e5 2. Nf3 Nc6 …"></textarea>
+
+    <div class="actions">
+      <button type="button" class="primary" [disabled]="!pgnText.trim() || !!progress" (click)="readText()">Read games</button>
+      <span role="status" *ngIf="progress">{{ progress }}</span>
+    </div>
+    </ng-container>
+  </section>
+
+  <section class="card" *ngIf="review">
+    <h2>{{ count(review.games.length) }} read</h2>
+    <p class="muted" *ngIf="review.duplicates">{{ count(review.duplicates) }} repeated in the files and counted once.</p>
+
+    <details *ngIf="review.skipped.length" [open]="!review.games.length">
+      <summary>{{ count(review.skipped.length) }} skipped</summary>
+      <ul class="skipped">
+        <li *ngFor="let game of review.skipped | slice:0:gamesShown">{{ game.label }}: {{ game.reason }}</li>
+      </ul>
+    </details>
+
+    <ng-container *ngIf="review.games.length">
+      <fieldset>
+        <legend>Who is your opponent?</legend>
+        <p class="muted">Tick every spelling of the same person.</p>
+        <p *ngIf="review.namesFromTitle">
+          {{ count(review.namesFromTitle) }} had no player names, so they come from the chapter title. The first name is taken as White: check that below.
+        </p>
+        <label class="player" *ngFor="let player of visiblePlayers">
+          <input type="checkbox" [checked]="selectedKeys.has(player.key)" (change)="togglePlayer(player.key)">
+          <span>{{ player.name }}</span>
+          <span class="muted">{{ count(player.games) }}</span>
+        </label>
+        <button type="button" class="link" *ngIf="!showAllPlayers && players.length > visiblePlayers.length" (click)="showAllPlayers = true">
+          Show all {{ players.length }} players
+        </button>
+      </fieldset>
+
+      <label class="field-label" for="opponent-name">Opponent name</label>
+      <input id="opponent-name" type="text" autocomplete="off" list="saved-names" [ngModel]="opponentName" (ngModelChange)="onNameInput($event)">
+      <datalist id="saved-names"><option *ngFor="let saved of opponents" [value]="saved.name"></option></datalist>
+      <p class="muted" *ngIf="opponents.length && !existingOpponent">To add to someone already saved, enter their saved name.</p>
+      <p class="muted" *ngIf="existingOpponent as saved">Games will be added to {{ saved.name }}, who has {{ count(saved.games) }}.</p>
+
+      <p class="summary">
+        <ng-container *ngIf="selectedGames.length; else nothingSelected">
+          {{ count(selectedGames.length) }} to save: {{ gamesAsWhite }} as White, {{ selectedGames.length - gamesAsWhite }} as Black.
+        </ng-container>
+        <ng-template #nothingSelected>Tick your opponent to see how many games will be saved.</ng-template>
+      </p>
+    </ng-container>
+
+    <div class="actions">
+      <button type="button" class="primary" *ngIf="review.games.length" [disabled]="!canSave" (click)="save()">Save games</button>
+      <button type="button" (click)="closeReview()" [disabled]="!!progress">Back</button>
+      <span role="status" *ngIf="progress">{{ progress }}</span>
+    </div>
+  </section>
+</main>

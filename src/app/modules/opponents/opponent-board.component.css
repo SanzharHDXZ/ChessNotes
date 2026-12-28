@@ -1,6 +1,0 @@
-.chess-game-container { padding-top: 0; }
-
-/* The page already names the opponent, so the card's row holds the flip button instead. */
-.player-card1 { display: none; }
-.player-info-container1 { height: 48px; margin-bottom: 12px; }
-.flip-board-button { top: 0; left: 20px; right: auto; margin: 0; }

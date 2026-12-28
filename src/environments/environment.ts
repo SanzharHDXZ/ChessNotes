@@ -1,12 +1,13 @@
 export const environment = {
-    production: false,
-    firebase: {
-      apiKey: "AIzaSyA9yWEV4ZOeP99aiCHtOGgWv0lUgA1Z_6g",
-      authDomain: "chessnotes-7217f.firebaseapp.com",
-      projectId: "chessnotes-7217f",
-      storageBucket: "chessnotes-7217f.firebasestorage.app",
-      messagingSenderId: "636922054023",
-      appId: "1:636922054023:web:0d50aa2864b08a69dabf22"
-    }
-  };
-  
+  /** True only in `npm run start:emulators`, which uses a pretend Firebase on this computer. */
+  emulators: false,
+  // These values are public by design: they are sent to every visitor. firestore.rules protect the data.
+  firebase: {
+    apiKey: "AIzaSyCtALATVyPd3fcnsNk0H_YNqIwIxbbYfjY",
+    authDomain: "chessnotes-app-6765.firebaseapp.com",
+    projectId: "chessnotes-app-6765",
+    storageBucket: "chessnotes-app-6765.firebasestorage.app",
+    messagingSenderId: "515799031366",
+    appId: "1:515799031366:web:275f8dc3ff0c03ef87b447"
+  }
+};
