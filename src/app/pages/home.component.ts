@@ -19,8 +19,6 @@ const RECENT_SHOWN = 4;
 export class HomeComponent implements OnInit {
   readonly account = this.auth.account;
   readonly moveNumbers = Array.from({ length: 20 }, (_, i) => i + 1);
-  /** The quotes came from the old site. They stay hidden until the author confirms that they are real. */
-  readonly quotesConfirmed: boolean = false;
   site: Site = 'chesscom';
   username = '';
   recent: OpponentSummary[] = [];

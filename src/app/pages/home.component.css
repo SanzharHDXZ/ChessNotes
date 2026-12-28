@@ -47,9 +47,11 @@
 .halves h3 { margin-bottom: 0.4rem; }
 .halves p { max-width: 34rem; }
 
-.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem 3.5rem; margin-top: 2rem; }
-blockquote { font-size: 1.15rem; }
-figcaption { margin-top: 0.9rem; font-weight: 700; }
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin-top: 2rem; border: 2px solid var(--ink); }
+figure { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: clamp(1.25rem, 3vw, 2.5rem); }
+figure:first-child { background: var(--pink); }
+blockquote { font-size: 1.2rem; }
+figcaption { font: 700 1.6rem/1.05 var(--tall); }
 
 .last { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; padding-block: clamp(2.5rem, 5vw, 4rem); background: var(--yellow); }
 
