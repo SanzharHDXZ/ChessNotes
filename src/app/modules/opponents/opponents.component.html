@@ -1,28 +1,37 @@
-<main class="page">
-  <div class="heading">
+<main>
+  <div class="head band between">
     <h1>Opponents</h1>
     <a class="button primary" routerLink="/add-opponent">Add opponent</a>
   </div>
 
-  <p class="notice error" role="alert" *ngIf="error">{{ error }} <button type="button" *ngIf="!opponents" (click)="load()">Try again</button></p>
-  <p class="notice" role="status" *ngIf="message">{{ message }}</p>
+  <div class="band body">
+    <p class="notice error" role="alert" *ngIf="error">{{ error }} <button type="button" *ngIf="!opponents" (click)="load()">Try again</button></p>
+    <p class="notice" role="status" *ngIf="message">{{ message }}</p>
 
-  <div class="card move" *ngIf="onlyHere">
-    <p>{{ countOf(onlyHere, 'opponent') }} saved only in this browser.</p>
-    <button type="button" class="primary" [disabled]="moving" (click)="moveToAccount()">{{ moving ? 'Moving…' : 'Move to my account' }}</button>
+    <div class="move between" *ngIf="onlyHere">
+      <div>
+        <h2>{{ countOf(onlyHere, 'opponent') }} saved only in this browser</h2>
+        <p>Move them to your account to open them on any device.</p>
+      </div>
+      <button type="button" class="primary" [disabled]="moving" (click)="moveToAccount()">{{ moving ? 'Moving…' : 'Move to my account' }}</button>
+    </div>
+
+    <p role="status" class="waiting" *ngIf="!opponents && !error">Loading your opponents…</p>
+
+    <section class="empty" *ngIf="opponents && !opponents.length">
+      <img src="assets/pieces/white pawn.svg" alt="">
+      <div>
+        <h2>No opponents yet</h2>
+        <p>Add someone by their Chess.com or Lichess nickname, or from PGN. One game is enough to start.</p>
+      </div>
+    </section>
+
+    <ul *ngIf="opponents?.length">
+      <li *ngFor="let opponent of opponents">
+        <a class="name" routerLink="/opponent" [queryParams]="{ id: opponent.id }">{{ opponent.name }}</a>
+        <span class="games">{{ countOf(opponent.games, 'game') }}</span>
+        <span class="muted date" *ngIf="opponent.updated">Updated {{ opponent.updated | date: 'd MMM y' }}</span>
+      </li>
+    </ul>
   </div>
-
-  <p role="status" *ngIf="!opponents && !error">Loading…</p>
-
-  <section class="card" *ngIf="opponents && !opponents.length">
-    <h2>No opponents yet</h2>
-    <p class="muted">Add someone by their Chess.com or Lichess nickname, or from PGN. One game is enough to start.</p>
-  </section>
-
-  <ul *ngIf="opponents?.length">
-    <li class="card" *ngFor="let opponent of opponents">
-      <a class="name" routerLink="/opponent" [queryParams]="{ id: opponent.id }">{{ opponent.name }}</a>
-      <span class="muted">{{ countOf(opponent.games, 'game') }}</span>
-    </li>
-  </ul>
 </main>

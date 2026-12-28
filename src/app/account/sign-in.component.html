@@ -1,5 +1,5 @@
-<main class="page narrow">
-  <section class="card">
+<main>
+  <section class="form">
     <h1>{{ title }}</h1>
     <p class="muted" *ngIf="mode !== 'reset'">Your opponents are saved to your account, so you can prepare on any device.</p>
 
@@ -52,4 +52,5 @@
       <button type="button" class="link" *ngIf="mode === 'reset'" (click)="switchTo('login')">Back to log in</button>
     </p>
   </section>
+  <div class="picture" aria-hidden="true"><img src="assets/pieces/black knight.svg" alt=""></div>
 </main>

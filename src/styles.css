@@ -1,79 +1,147 @@
+@import "./fonts.css";
+
+/*
+ * ChessNotes looks like a pad of score sheets: ink, carbon paper and the hatched squares of printed diagrams.
+ * Pink marks what comes from an opponent's own games. Yellow is the highlighter: what is current or chosen.
+ */
 :root {
-  --page: #121212;
-  --surface: #1e1e1e;
-  --control: #2d2d2d;
-  --line: #333;
-  --border: #4a4a4a;
-  --text: #f5f5f5;
-  --muted: #a6a6a6;
-  --accent: #0069d9;
-  --accent-dark: #0056b3;
-  --link: #6cb2ff;
-  --header: 57px;
+  --ink: #17185a;
+  --ink-soft: #55578f;
+  --blue: #3a41d8;
+  --tint: #c3c8fb;
+  --hatch-line: #7980ec;
+  --rule: #d6d8f2;
+  --pink: #f7bccb;
+  --pink-pale: #fdeef2;
+  --yellow: #ffe04a;
+  --paper: #fff;
+  --red: #b3123a;
+
+  --tall: "Sofia Tall", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --hand: Kalam, "Comic Sans MS", cursive;
+  --gutter: max(16px, 5vw, calc((100vw - 1240px) / 2));
+  --header: 64px;
+  --hatch: repeating-linear-gradient(135deg, var(--hatch-line) 0 1.5px, var(--tint) 1.5px 5px);
+  /* The menu joins the colour of the page below it. */
+  --bar: var(--pink);
+  --bar-ink: var(--ink);
+  color-scheme: light;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
   min-height: 100vh;
-  background: var(--page);
-  color: var(--text);
-  font-family: Roboto, "Helvetica Neue", sans-serif;
-  line-height: 1.6;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 Sofia, "Helvetica Neue", Arial, sans-serif;
+  overflow-x: clip;
 }
+/* The game is played on a dark table. */
+body:has(app-game) { --bar: var(--ink); --bar-ink: var(--paper); background: var(--ink); }
 
-a { color: var(--link); }
-h1 { font-size: 2rem; line-height: 1.2; overflow-wrap: anywhere; }
-h2 { font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; }
-h3 { font-size: 1.05rem; overflow-wrap: anywhere; }
-fieldset { border: none; }
-legend { font-weight: 500; }
+h1, h2, h3 { font-family: var(--tall); overflow-wrap: anywhere; text-wrap: balance; }
+h1 { font-size: clamp(3.1rem, 8vw, 5.75rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.005em; }
+h2 { font-size: clamp(2.1rem, 4.5vw, 3.1rem); font-weight: 800; line-height: 0.95; }
+h3 { font-size: 1.6rem; font-weight: 700; line-height: 1.05; }
+a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 3px; }
+ul, ol { list-style: none; }
+fieldset { border: none; min-width: 0; }
+img { max-width: 100%; }
 
+.band { padding-inline: var(--gutter); }
+/* Overlaps the menu by a pixel, so no seam shows at fractional zoom. */
+.head { margin-top: -1px; background: var(--pink); padding-block: clamp(1.5rem, 4vw, 3.25rem) clamp(1.75rem, 4vw, 3rem); }
+.head .lead { margin-top: 1rem; max-width: 38rem; font-size: 1.2rem; line-height: 1.45; }
+.body { padding-block: clamp(1.75rem, 4vw, 3.25rem) clamp(3rem, 7vw, 6rem); }
+.between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.muted { color: var(--ink-soft); }
+.small { font-size: 0.95rem; line-height: 1.45; }
+.back { display: inline-block; margin-bottom: 1rem; }
+
+/* Buttons */
 button, .button {
-  display: inline-block;
-  font: inherit;
-  color: var(--text);
-  background: var(--control);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.45rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 46px;
+  padding: 0.5rem 1.2rem;
+  font: 600 1.0625rem/1.2 Sofia, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, transform 0.1s;
 }
-button:hover:not(:disabled), .button:hover { background: #3a3a3a; }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-.primary { background: var(--accent); border-color: var(--accent); }
-button.primary:hover:not(:disabled), .button.primary:hover { background: var(--accent-dark); }
-.danger { background: #a83232; border-color: #a83232; }
-button.danger:hover:not(:disabled) { background: #8a2828; }
-button.link, button.link:hover:not(:disabled) { background: none; border: none; color: var(--link); padding: 0.35rem 0; }
+button:hover:not(:disabled), .button:hover { background: var(--yellow); }
+button:active:not(:disabled), .button:active { transform: translateY(1px); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.primary { background: var(--ink); color: var(--paper); }
+button.primary:hover:not(:disabled), .button.primary:hover { background: var(--blue); border-color: var(--blue); }
+.danger { background: var(--red); border-color: var(--red); color: var(--paper); }
+button.danger:hover:not(:disabled) { background: #8c0b2b; border-color: #8c0b2b; }
+button.link, button.link:hover:not(:disabled) {
+  min-height: 0; padding: 0.35rem 0; background: none; border: none; font-weight: 400;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em;
+}
+button.link:hover:not(:disabled) { text-decoration-thickness: 3px; }
 
+/* Fields */
 textarea, select, input:is([type="text"], [type="number"], [type="email"], [type="password"]) {
   width: 100%;
-  background: var(--page);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.65rem 0.75rem;
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
   font: inherit;
+  color: var(--ink);
+  background-color: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
 }
-input:is([type="checkbox"], [type="radio"]) { width: 18px; height: 18px; accent-color: var(--accent); }
-:is(a, button, textarea, select, input):focus-visible { outline: 2px solid #4da3ff; outline-offset: 2px; }
+select {
+  appearance: none;
+  padding-right: 2.2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2317185a' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 12px;
+}
+:is(textarea, select, input):disabled { opacity: 0.55; }
+::placeholder { color: var(--ink-soft); opacity: 1; }
+input[type="checkbox"] { flex: none; width: 20px; height: 20px; accent-color: var(--ink); }
+:is(a, button, textarea, select, input, summary):focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
-.page { max-width: 760px; margin: 0 auto; padding: 2rem 1rem 4rem; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
-.muted { color: var(--muted); font-size: 0.9rem; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-.heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
-.back { display: inline-block; margin-bottom: 0.75rem; }
+/* Radio buttons drawn as a row of boxes: label.choice > input + span */
+.choices { display: flex; }
+.choice { position: relative; flex: 1; display: grid; cursor: pointer; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.choice span { display: grid; place-items: center; min-height: 48px; padding: 0.4rem 1rem; background: var(--paper); border: 2px solid var(--ink); font-weight: 600; transition: background-color 0.15s; }
+.choice + .choice span { border-left: none; }
+.choice:first-of-type span { border-radius: 4px 0 0 4px; }
+.choice:last-of-type span { border-radius: 0 4px 4px 0; }
+.choice:hover span { background: var(--pink-pale); }
+.choice input:checked + span { background: var(--ink); color: var(--paper); }
+.choice input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; z-index: 1; }
 
-.notice { border: 1px solid #2f6b45; background: #14261b; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; }
-.notice.error { border-color: #8a3a3a; background: #2b1717; }
+/* Messages */
+.notice { padding: 0.8rem 1rem; margin-bottom: 1.5rem; background: var(--yellow); border-radius: 4px; }
+.notice.error { background: var(--paper); color: var(--red); border: 2px solid var(--red); }
+.notice button { min-height: 36px; margin-left: 0.6rem; padding: 0.2rem 0.8rem; }
+.waiting::before {
+  content: ''; display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.6em; vertical-align: -0.2em;
+  background: repeating-linear-gradient(135deg, var(--blue) 0 2px, var(--tint) 2px 6px); background-size: 200% 100%;
+  animation: hatch 0.8s linear infinite;
+}
+@keyframes hatch { to { background-position: -17px 0; } }
 
-.tabs { display: flex; gap: 1.25rem; border-bottom: 1px solid var(--line); margin-bottom: 1.25rem; }
-.tabs button { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 0.5rem 0; color: var(--muted); }
-.tabs button:hover:not(:disabled) { background: none; color: var(--text); }
-.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: #4da3ff; }
+/* Tabs */
+.tabs { display: flex; gap: 0.25rem; border-bottom: 2px solid var(--ink); }
+.tabs button { border: none; border-radius: 4px 4px 0 0; padding: 0.6rem 1.1rem; color: var(--ink); }
+.tabs button[aria-selected="true"], .tabs button[aria-selected="true"]:hover { background: var(--ink); color: var(--paper); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

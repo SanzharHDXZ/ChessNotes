@@ -1,4 +1,6 @@
 <div class="chess-game">
+    <div class="details"><ng-content></ng-content></div>
+
     <div class="chess-board" [ngClass]="{'rotated': flipMode}">
         <div *ngFor="let row of chessBoardView; let x = index" class="row">
             <div *ngFor="let piece of row; let y = index" class="square"
@@ -12,10 +14,14 @@
                 }"
                 (click)="move(x, y)">
 
-                <div [ngClass]="{'safe-square': isSquareSafeForSelectedPiece(x, y)}"></div>
+                <span *ngIf="y === (flipMode ? 7 : 0)" class="rank" [class.rotated]="flipMode" aria-hidden="true">{{x + 1}}</span>
+                <span *ngIf="x === (flipMode ? 7 : 0)" class="file" [class.rotated]="flipMode" aria-hidden="true">{{'abcdefgh'[y]}}</span>
+
+                <div [ngClass]="{'safe-square': isSquareSafeForSelectedPiece(x, y), 'capture': piece}"></div>
 
                 <img *ngIf="piece" [src]="pieceImagePaths[piece]" [alt]="piece" class="piece" draggable="false"
-                    [ngClass]="{'rotated': flipMode}">
+                    [ngClass]="{'rotated': flipMode, 'arriving': arrivedFrom(x, y)}"
+                    [style.--from]="arrivedFrom(x, y)">
             </div>
         </div>
     </div>
@@ -24,10 +30,10 @@
         <p *ngIf="gameOverMessage" class="game-over-message" role="status">{{gameOverMessage}}</p>
 
         <app-move-list [moveList]="moveList" [gameHistoryPointer]="gameHistoryPointer" [gameHistoryLength]="gameHistory.length"
-            (showPreviousPositionEvent)="showPreviousPosition($event)">
+            [copiedMoves]="copiedMoves" (showPreviousPositionEvent)="showPreviousPosition($event)">
         </app-move-list>
 
-        <button type="button" (click)="flipBoard()">Flip board</button>
+        <button type="button" class="flip" (click)="flipBoard()">Flip board</button>
     </div>
 
     <div *ngIf="isPromotionActive" class="promotion-dialog" role="dialog" aria-label="Choose a piece">

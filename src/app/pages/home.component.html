@@ -1,65 +1,123 @@
-<main class="page">
-  <section class="hero">
-    <h1>Prepare for your next opponent</h1>
-    <p>Load their games, see what they play, then practise against a bot that repeats their openings.</p>
+<main>
+  <!-- Nothing until Firebase answers, so the page does not switch from one title to the other. -->
+  <section class="head band blank" *ngIf="account() === undefined"></section>
 
-    <form *ngIf="account()" class="start" (ngSubmit)="prepare()">
-      <select name="site" aria-label="Site" [(ngModel)]="site">
-        <option value="chesscom">Chess.com</option>
-        <option value="lichess">Lichess</option>
-      </select>
-      <input type="text" name="username" aria-label="Opponent's nickname" placeholder="Opponent's nickname"
-        autocomplete="off" autocapitalize="none" spellcheck="false" [(ngModel)]="username">
-      <button type="submit" class="primary" [disabled]="!username.trim()">Get games</button>
-    </form>
-    <p *ngIf="account()" class="muted">No nickname? <a routerLink="/add-opponent" [queryParams]="{ from: 'pgn' }">Use a PGN file</a> instead.</p>
-
-    <div *ngIf="account() === null" class="actions">
-      <a class="button primary" routerLink="/sign-in" [queryParams]="{ mode: 'signup' }">Create a free account</a>
-      <a class="button" routerLink="/sign-in">Log in</a>
-    </div>
-  </section>
-
-  <section *ngIf="account() && recent.length">
-    <div class="heading">
-      <h2>Your opponents</h2>
-      <a routerLink="/opponents">See all</a>
-    </div>
-    <ul class="recent">
-      <li *ngFor="let opponent of recent">
-        <a class="card" routerLink="/opponent" [queryParams]="{ id: opponent.id }">
-          <strong>{{ opponent.name }}</strong>
-          <span class="muted">{{ opponent.games }} {{ opponent.games === 1 ? 'game' : 'games' }}</span>
-        </a>
-      </li>
-    </ul>
-  </section>
-
-  <ng-container *ngIf="account() === null">
-    <section>
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li><strong>Add games.</strong> Enter a Chess.com or Lichess nickname, or use PGN from any tournament.</li>
-        <li><strong>Read the profile.</strong> Openings, results and habits, each marked by how far you can trust it.</li>
-        <li><strong>Play the bot.</strong> It repeats their moves in the opening. After that, Maia plays like a person of their rating.</li>
-      </ol>
+  <ng-container *ngIf="account()">
+    <section class="head band next">
+      <div>
+        <h1>Who do you play next?</h1>
+        <form class="start" (ngSubmit)="prepare()">
+          <label for="site">Site</label>
+          <select id="site" name="site" [(ngModel)]="site">
+            <option value="chesscom">Chess.com</option>
+            <option value="lichess">Lichess</option>
+          </select>
+          <label for="username">Opponent’s nickname</label>
+          <input id="username" type="text" name="username" autocomplete="off" autocapitalize="none" spellcheck="false" [(ngModel)]="username">
+          <button type="submit" class="primary" [disabled]="!username.trim()">Get games</button>
+        </form>
+        <p>No nickname? <a routerLink="/add-opponent" [queryParams]="{ from: 'pgn' }">Use a PGN file</a> instead.</p>
+      </div>
+      <img class="piece" src="assets/pieces/black knight.svg" alt="">
     </section>
 
-    <section>
-      <h2>What players say</h2>
-      <figure class="card">
-        <blockquote>As an active tournament player, I constantly prepare for them and ChessNotes has become an indispensable tool for me. Before the start of a tournament, I use this website to study the style of my future opponent. I like that I do not need to analyze a lot of data, but practice. This saves a lot of time and makes preparation more interesting!</blockquote>
-        <figcaption class="muted">Bakhytzhan Madiyar, rating 1945</figcaption>
-      </figure>
-      <figure class="card">
-        <blockquote>I am not a professional player, but chess is my hobby. Chessnotes gave me the opportunity to play with elite chess players, and most importantly, it increased my interest in chess! Thanks to Chessnotes, I no longer sit 24/7 in Lichess, monitoring strong chess players. Thank you very much!</blockquote>
-        <figcaption class="muted">Zhalgasbayev Arman</figcaption>
-      </figure>
+    <section class="band body">
+      <ng-container *ngIf="recent.length">
+        <div class="between">
+          <h2>Your latest opponents</h2>
+          <a routerLink="/opponents">See all opponents</a>
+        </div>
+        <ul class="recent">
+          <li *ngFor="let opponent of recent">
+            <a routerLink="/opponent" [queryParams]="{ id: opponent.id }">
+              <strong>{{ opponent.name }}</strong>
+              <span>{{ opponent.games }} {{ opponent.games === 1 ? 'game' : 'games' }}</span>
+            </a>
+          </li>
+        </ul>
+      </ng-container>
+      <div class="between warmup">
+        <div>
+          <h2>Just want a game?</h2>
+          <p>Play the computer at the level you choose, or a friend on this device.</p>
+        </div>
+        <a class="button" routerLink="/play">Choose a game</a>
+      </div>
     </section>
   </ng-container>
 
-  <footer class="muted">
-    ChessNotes is open source under AGPL-3.0:
-    <a href="https://github.com/SanzharHDXZ/ChessNotes" target="_blank" rel="noopener">source code</a>.
-  </footer>
+  <ng-container *ngIf="account() === null">
+    <section class="head band hero">
+      <div class="pitch">
+        <h1>Know their openings before you sit down</h1>
+        <p class="lead">Load your opponent’s games, see what they play, then practise against a bot that repeats their opening moves.</p>
+        <div class="actions">
+          <a class="button primary" routerLink="/sign-in" [queryParams]="{ mode: 'signup' }">Create a free account</a>
+          <a class="button" routerLink="/sign-in">Log in</a>
+        </div>
+      </div>
+      <app-demo-game></app-demo-game>
+    </section>
+
+    <section class="band body">
+      <h2>From a nickname to a practice game</h2>
+      <ol class="steps">
+        <li>
+          <div class="picture sources" aria-hidden="true"><span>Chess.com</span><span>Lichess</span><span>PGN</span></div>
+          <h3>Load their games</h3>
+          <p>Enter a Chess.com or Lichess nickname, or bring PGN from any tournament. One game is enough to start.</p>
+        </li>
+        <li>
+          <div class="picture trust" aria-hidden="true">
+            <span class="solid">Solid</span><span class="rough">Rough</span><span class="few">Few games</span>
+          </div>
+          <h3>Read the profile</h3>
+          <p>Openings, results and habits. Every line says how far you can trust it, so chance does not look like a plan.</p>
+        </li>
+        <li>
+          <div class="picture sides" aria-hidden="true">
+            <img src="assets/pieces/white king.svg" alt=""><img src="assets/pieces/black king.svg" alt="">
+          </div>
+          <h3>Play the bot</h3>
+          <p>Take White or Black and play the opening through. After each reply you see whether it came from their games.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="band body honest">
+      <h2>What the bot repeats, and where Maia takes over</h2>
+      <ol class="fade" aria-hidden="true">
+        <li *ngFor="let move of moveNumbers" [class.theirs]="move < 9" [class.mixed]="move >= 9 && move < 12">{{ move }}</li>
+      </ol>
+      <div class="halves">
+        <div>
+          <h3>In the opening</h3>
+          <p>The bot repeats moves your opponent played in their saved games. The more games you load, the further it can follow them.</p>
+        </div>
+        <div>
+          <h3>After about move 10</h3>
+          <p>Positions are usually new by then. <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a>, a neural network that plays like people, chooses a move for their rating. Expect a human-like game at the right level, not a copy of the person.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band body" *ngIf="quotesConfirmed">
+      <h2>What players say</h2>
+      <div class="quotes">
+        <figure>
+          <blockquote>As an active tournament player, I constantly prepare for them and ChessNotes has become an indispensable tool for me. Before the start of a tournament, I use this website to study the style of my future opponent. I like that I do not need to analyze a lot of data, but practice. This saves a lot of time and makes preparation more interesting!</blockquote>
+          <figcaption>Bakhytzhan Madiyar, rating 1945</figcaption>
+        </figure>
+        <figure>
+          <blockquote>I am not a professional player, but chess is my hobby. Chessnotes gave me the opportunity to play with elite chess players, and most importantly, it increased my interest in chess! Thanks to Chessnotes, I no longer sit 24/7 in Lichess, monitoring strong chess players. Thank you very much!</blockquote>
+          <figcaption>Zhalgasbayev Arman</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band last">
+      <h2>Who do you play next?</h2>
+      <a class="button primary" routerLink="/sign-in" [queryParams]="{ mode: 'signup' }">Create a free account</a>
+    </section>
+  </ng-container>
 </main>

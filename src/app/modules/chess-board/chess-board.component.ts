@@ -32,6 +32,8 @@ export class ChessBoardComponent implements OnInit, OnDestroy {
   public get moveList(): MoveList { return this.chessBoard.moveList; };
   public get gameHistory(): GameHistory { return this.chessBoard.gameHistory; };
   public gameHistoryPointer: number = 0;
+  /** Numbers of the moves repeated from saved games, counted from 1. Only an opponent's bot has them. */
+  public readonly copiedMoves = new Set<number>();
 
   // promotion properties
   public isPromotionActive: boolean = false;
@@ -100,6 +102,15 @@ export class ChessBoardComponent implements OnInit, OnDestroy {
     if (!this.lastMove) return false;
     const { prevX, prevY, currX, currY } = this.lastMove;
     return x === prevX && y === prevY || x === currX && y === currY;
+  }
+
+  /** For the piece that has just moved: how far back it came from, as a CSS translation. */
+  public arrivedFrom(x: number, y: number): string | null {
+    if (!this.lastMove) return null;
+    const { prevX, prevY, currX, currY } = this.lastMove;
+    if (x !== currX || y !== currY) return null;
+    // The piece fills 90% of its square, and rank 1 is at the bottom.
+    return `${(prevY - currY) / 0.9 * 100}% ${(currX - prevX) / 0.9 * 100}%`;
   }
 
   public isSquareChecked(x: number, y: number): boolean {

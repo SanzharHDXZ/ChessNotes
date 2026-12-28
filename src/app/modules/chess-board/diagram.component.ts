@@ -1,0 +1,84 @@
+import { CommonModule } from '@angular/common';
+import { Component, Input, OnChanges } from '@angular/core';
+
+interface DiagramPiece {
+  id: number;
+  image: string;
+  /** File and rank, both from 0. */
+  file: number;
+  rank: number;
+}
+
+const BACK_RANK = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
+const START: readonly DiagramPiece[] = [0, 1, 6, 7].flatMap(rank => BACK_RANK.map((piece, file) => ({
+  id: rank * 8 + file,
+  image: `assets/pieces/${rank < 2 ? 'white' : 'black'} ${rank === 1 || rank === 6 ? 'pawn' : piece}.svg`,
+  file,
+  rank
+})));
+
+const square = (name: string) => ({ file: name.charCodeAt(0) - 97, rank: Number(name[1]) - 1 });
+
+/** Where the pieces stand after moves written as "e2e4". Knows castling, but not en passant or promotion. */
+export function placePieces(moves: readonly string[]): DiagramPiece[] {
+  let pieces = START.map(piece => ({ ...piece }));
+  for (const move of moves) {
+    const [from, to] = [square(move.slice(0, 2)), square(move.slice(2, 4))];
+    const at = ({ file, rank }: { file: number; rank: number }) => pieces.find(p => p.file === file && p.rank === rank);
+    const moving = at(from);
+    if (!moving) continue;
+    pieces = pieces.filter(p => p === moving || p.file !== to.file || p.rank !== to.rank);
+    if (moving.image.includes('king') && Math.abs(to.file - from.file) === 2) {
+      const short = to.file > from.file;
+      const rook = at({ file: short ? 7 : 0, rank: from.rank });
+      if (rook) rook.file = short ? 5 : 3;
+    }
+    Object.assign(moving, to);
+  }
+  return pieces;
+}
+
+/** A board to look at, not to play on. */
+@Component({
+  selector: 'app-diagram',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <span class="mark" *ngFor="let mark of marks" [style.transform]="at(mark.file, mark.rank)"></span>
+    <img *ngFor="let piece of pieces; trackBy: byId" [src]="piece.image" alt="" draggable="false"
+      [style.transform]="at(piece.file, piece.rank)">
+  `,
+  styles: [`
+    :host { position: relative; display: block; aspect-ratio: 1; background: var(--paper); overflow: hidden; }
+    :host::before {
+      content: ''; position: absolute; inset: 0; background: var(--hatch);
+      -webkit-mask: conic-gradient(#000 25%, #0000 0 50%, #000 0 75%, #0000 0) 0 0 / 25% 25%;
+      mask: conic-gradient(#000 25%, #0000 0 50%, #000 0 75%, #0000 0) 0 0 / 25% 25%;
+    }
+    img, .mark { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; }
+    img { padding: 0.7%; transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
+    .mark { background: var(--yellow); }
+  `]
+})
+export class DiagramComponent implements OnChanges {
+  @Input() moves: readonly string[] = [];
+  @Input() flipped = false;
+
+  pieces = placePieces([]);
+  marks: { file: number; rank: number }[] = [];
+
+  ngOnChanges(): void {
+    this.pieces = placePieces(this.moves);
+    const last = this.moves[this.moves.length - 1];
+    this.marks = last ? [square(last.slice(0, 2)), square(last.slice(2, 4))] : [];
+  }
+
+  at(file: number, rank: number): string {
+    const [x, y] = this.flipped ? [7 - file, rank] : [file, 7 - rank];
+    return `translate(${x * 100}%, ${y * 100}%)`;
+  }
+
+  byId(_index: number, piece: DiagramPiece): number {
+    return piece.id;
+  }
+}

@@ -1,0 +1,53 @@
+/* All open under the SIL Open Font License 1.1. The licence texts are copied to assets/licenses. */
+
+@font-face {
+  font-family: Sofia;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url("~@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: Sofia;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url("~@fontsource-variable/sofia-sans/files/sofia-sans-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+100-130, U+132-151, U+154-17E, U+192, U+218-21B, U+1E80-1E85, U+1E9E, U+1EF2-1EF3;
+}
+
+@font-face {
+  font-family: "Sofia Tall";
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url("~@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Sofia Tall";
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url("~@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+100-130, U+132-151, U+154-17E, U+192, U+218-21B, U+1E80-1E85, U+1E9E, U+1EF2-1EF3;
+}
+/* Names in Cyrillic. Sofia draws these letters the Bulgarian way and has no Kazakh ones. */
+@font-face {
+  font-family: "Sofia Tall";
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url("~@fontsource/fira-sans-extra-condensed/files/fira-sans-extra-condensed-cyrillic-700-normal.woff2") format("woff2");
+  unicode-range: U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: "Sofia Tall";
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url("~@fontsource/fira-sans-extra-condensed/files/fira-sans-extra-condensed-cyrillic-ext-700-normal.woff2") format("woff2");
+  unicode-range: U+460-48F, U+492-4AF, U+4B2-52F;
+}
+
+/* Handwriting, only for moves on a score sheet. */
+@font-face {
+  font-family: Kalam;
+  font-display: swap;
+  src: url("~@fontsource/kalam/files/kalam-latin-400-normal.woff2") format("woff2");
+}

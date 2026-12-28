@@ -1,20 +1,25 @@
-header { position: sticky; top: 0; z-index: 100; background: #0d0d0d; border-bottom: 1px solid var(--line); }
-nav { display: flex; align-items: center; gap: 0.25rem; max-width: 1200px; height: 56px; margin: 0 auto; padding: 0 1rem; }
+header { background: var(--bar); color: var(--bar-ink); }
+nav { display: flex; align-items: center; gap: 0.25rem; height: var(--header); }
 
-a { color: var(--muted); text-decoration: none; padding: 0.4rem 0.75rem; border-radius: 8px; }
-a:hover, a.active { color: var(--text); }
-a.active { background: var(--control); }
+.brand { display: flex; align-items: center; gap: 0.5rem; margin-right: 1.25rem; font: 800 1.95rem/1 var(--tall); text-decoration: none; }
+.brand svg { height: 34px; }
 
-.brand { display: flex; align-items: center; gap: 0.6rem; margin-right: 0.5rem; padding-left: 0; color: var(--text); font-size: 1.2rem; font-weight: 500; }
-.brand img { border-radius: 6px; }
-.name { margin-left: auto; padding: 0 0.5rem; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
-.end { margin-left: auto; }
-.button { color: var(--text); }
+.page { padding: 0.35rem 0.7rem; font-weight: 600; text-decoration: none; border-radius: 4px; }
+.page:hover { text-decoration: underline; }
+.page.active { background: var(--yellow); color: var(--ink); }
+.name { margin-left: auto; padding: 0 1rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.end { margin-left: auto; margin-right: 0.25rem; }
 button { white-space: nowrap; }
+nav button.link { color: inherit; }
+
+.content { min-height: calc(100vh - var(--header) - 7rem); }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 3rem; padding-block: 1.75rem 2rem; background: var(--ink); color: var(--paper); font-size: 0.95rem; }
+footer p { max-width: 42rem; }
 
 @media (max-width: 600px) {
   .collapses { display: none; }
-  .brand { margin-right: 0; }
-  a { padding: 0.4rem 0.6rem; }
+  .brand { margin-right: 0.5rem; }
+  .page { padding: 0.35rem 0.6rem; }
   .name { flex: 1; min-width: 0; visibility: hidden; padding: 0; }
 }

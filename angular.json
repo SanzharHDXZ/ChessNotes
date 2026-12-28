@@ -21,8 +21,27 @@
             ],
             "tsConfig": "tsconfig.app.json",
             "assets": [
-              "src/favicon.ico",
               "src/assets",
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource-variable/sofia-sans",
+                "output": "assets/licenses/sofia-sans"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource-variable/sofia-sans-extra-condensed",
+                "output": "assets/licenses/sofia-sans-extra-condensed"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource/fira-sans-extra-condensed",
+                "output": "assets/licenses/fira-sans-extra-condensed"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource/kalam",
+                "output": "assets/licenses/kalam"
+              },
               {
                 "glob": "ort.wasm.min.mjs",
                 "input": "node_modules/onnxruntime-web/dist",
@@ -109,7 +128,6 @@
             ],
             "tsConfig": "tsconfig.spec.json",
             "assets": [
-              "src/favicon.ico",
               "src/assets",
               {
                 "glob": "ort.wasm.min.mjs",

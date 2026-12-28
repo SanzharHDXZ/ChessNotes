@@ -3,6 +3,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Color } from '../chess-logic/models';
 import { ChessBoardComponent } from '../modules/chess-board/chess-board.component';
+import { DiagramComponent } from '../modules/chess-board/diagram.component';
 import { BotMove, DEFAULT_RATING, OpponentBot, PlayedMoves, collectPlayedMoves, estimateRating } from '../modules/opponents/bot';
 import { MAX_RATING, MIN_RATING, MaiaService } from '../modules/opponents/maia.service';
 import { OpponentBoardComponent } from '../modules/opponents/opponent-board.component';
@@ -12,7 +13,7 @@ import { OpponentStore } from '../modules/opponents/opponent-store.service';
 @Component({
   selector: 'app-game',
   standalone: true,
-  imports: [CommonModule, RouterLink, ChessBoardComponent, OpponentBoardComponent],
+  imports: [CommonModule, RouterLink, ChessBoardComponent, DiagramComponent, OpponentBoardComponent],
   templateUrl: './game.component.html',
   styleUrls: ['./game.component.css']
 })
@@ -29,6 +30,8 @@ export class GameComponent implements OnInit {
   games = [0];
 
   status = '';
+  /** Percent of Maia downloaded, or null when it is not known. */
+  downloaded: number | null = null;
   lastMove = '';
   error = '';
   notFound = false;
@@ -117,7 +120,10 @@ export class GameComponent implements OnInit {
     }
     try {
       this.status = 'Loading Maia…';
-      await this.maia.load(fraction => this.status = `Downloading Maia… ${Math.round(fraction * 100)}%`);
+      await this.maia.load(fraction => {
+        this.downloaded = Math.round(fraction * 100);
+        this.status = `Downloading Maia… ${this.downloaded}%`;
+      });
       this.status = '';
       this.bot = new OpponentBot(played, chess => this.maia.predict(chess, this.rating));
     } catch (error) {

@@ -1,18 +1,25 @@
-:host { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+/* A score sheet: printed lines, moves written by hand. */
+:host { display: flex; flex-direction: column; background: var(--paper); color: var(--ink); }
 
-.moves { flex: 1; min-height: 5.5rem; overflow-y: auto; padding: 0.5rem; }
-.moves .muted { padding: 0.25rem 0.5rem; }
-.row { display: grid; grid-template-columns: 2.5rem 1fr 1fr; align-items: center; }
-.number { color: var(--muted); font-size: 0.9rem; text-align: right; padding-right: 0.5rem; }
+.top { display: grid; grid-template-columns: 1fr 1fr; padding: 0.5rem 0 0.4rem 3.1rem; font-weight: 700; border-bottom: 2px solid var(--ink); }
+/* Ruled even where nothing is written yet. */
+.moves { flex: 1; min-height: 0; overflow-y: auto; background: repeating-linear-gradient(var(--paper) 0 2.2rem, var(--rule) 2.2rem calc(2.2rem + 1px)) local; }
+.empty { padding: 0 0.75rem; line-height: 2.2rem; color: var(--ink-soft); }
+.row { display: grid; grid-template-columns: 2.6rem 1fr 1fr; height: calc(2.2rem + 1px); align-items: center; }
+.number { padding-right: 0.5rem; text-align: right; font-size: 0.95rem; color: var(--ink-soft); }
 
-.move { background: none; border: none; border-radius: 6px; padding: 0.2rem 0.6rem; text-align: left; }
-.move.current-move { background: var(--accent); }
+.move { justify-self: start; justify-content: flex-start; min-height: 0; height: 1.9rem; padding: 0.25rem 0.6rem 0; border: none; border-radius: 2px; font: 1.2rem/1 var(--hand); color: var(--blue); }
+.move.copied { background: var(--pink); color: var(--ink); }
+.move.current-move { box-shadow: 0 0 0 2px var(--ink); }
 
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
-.steps button { background: none; border: none; border-radius: 0; padding: 0.4rem; font-size: 1.3rem; line-height: 1.2; }
-.steps button:hover:not(:disabled) { background: var(--control); }
-.steps button:focus-visible, .move:focus-visible { outline-offset: -2px; }
+.legend { padding: 0.4rem 0.75rem; font-size: 0.95rem; border-top: 1px solid var(--rule); }
+mark { padding: 0 0.3em; background: var(--pink); color: inherit; }
 
-@media (max-width: 800px) {
-  .moves { max-height: 9rem; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
+.steps button { min-height: 44px; border: none; border-radius: 0; padding: 0.2rem; font-size: 1.5rem; }
+.steps button + button { border-left: 1px solid var(--rule); }
+.steps button:focus-visible, .move:focus-visible { outline-offset: -3px; }
+
+@media (max-width: 860px) {
+  .moves { height: 11rem; flex: none; }
 }

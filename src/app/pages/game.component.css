@@ -1,15 +1,27 @@
-.bar, .credit { max-width: 1060px; margin: 0 auto; padding: 1rem 1rem 0.75rem; }
-h1 { font-size: 1.4rem; }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
-.top > :first-child { min-width: 0; }
-.top .actions { flex-shrink: 0; }
+main { padding-block: 0.75rem 2.5rem; background: var(--ink); color: var(--paper); }
+h1 { font-size: clamp(2.2rem, 4vw, 3.25rem); }
+h1 + p { margin-top: 0.4rem; }
+.missing { padding-block: 3rem; }
 
-/* Keeps its height when empty, so the board does not jump. */
-.status { min-height: 1.6em; margin-top: 0.4rem; }
-.notice { margin: 0.6rem 0 0; }
-.notice button { margin-left: 0.75rem; }
+/* Keeps its height when empty, so the moves do not jump. */
+.status { min-height: 4.5em; margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--hatch-line); }
+.notice { margin: 0.9rem 0; }
+.actions { margin-top: 0.7rem; }
+.actions .button, .actions button { min-height: 42px; color: var(--paper); border-color: var(--paper); }
+.actions :is(button, .button):hover { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
 
-@media (max-width: 600px) {
-  .status { min-height: 3.2em; }
-  .bar { padding-bottom: 0.5rem; }
+/* The same places as in the board component, so nothing moves when the game starts. */
+.setting-up { --board: clamp(320px, calc(100vh - var(--header) - 3.5rem), 820px); display: grid; grid-template-columns: minmax(0, var(--board)) minmax(19rem, 1fr); gap: 0 clamp(1.5rem, 3vw, 3rem); }
+.setting-up .details { grid-column: 2; grid-row: 1; }
+.table { position: relative; grid-column: 1; grid-row: 1; }
+.progress { position: absolute; inset: 100% 0 auto; height: 10px; }
+.progress span { display: block; height: 100%; background: var(--pink); transition: width 0.2s; }
+.progress .unknown { background: repeating-linear-gradient(135deg, var(--pink) 0 6px, var(--ink) 6px 12px); background-size: 200% 100%; animation: hatch 1s linear infinite; }
+@keyframes hatch { to { background-position: -17px 0; } }
+
+@media (max-width: 860px) {
+  .setting-up { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .setting-up .details, .table { grid-column: 1; grid-row: auto; }
+  .table { justify-self: center; width: min(100% + 2 * var(--gutter), 640px); }
+  .status { min-height: 3em; margin-top: 0.5rem; padding-top: 0.5rem; }
 }

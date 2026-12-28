@@ -1,23 +1,23 @@
 .chess-game {
-    /* As large as fits next to the moves and under the header and the text above the board. */
-    --board: min(100%, max(320px, calc(100vh - 210px)), 720px);
+    /* As large as fits next to the moves and under the menu. */
+    --board: clamp(320px, calc(100vh - var(--header) - 3.5rem), 820px);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 20px;
-    max-width: 1060px;
-    margin: 0 auto;
-    padding: 0 1rem;
+    grid-template: "board details" auto "board side" minmax(21rem, 1fr) / minmax(0, var(--board)) minmax(19rem, 1fr);
+    gap: 1.1rem clamp(1.5rem, 3vw, 3rem);
 }
 
+.details { grid-area: details; }
+
 .chess-board {
+    grid-area: board;
     display: flex;
     flex-direction: column-reverse;
-    justify-self: end;
-    width: var(--board);
+    align-self: start;
     aspect-ratio: 1;
-    border-radius: 8px;
     overflow: hidden;
     user-select: none;
+    background: var(--paper);
+    color: var(--ink);
 }
 
 .rotated { transform: rotate(180deg); }
@@ -34,44 +34,43 @@
     position: relative;
 }
 
-.dark { background-color: #779AAF; }
-.light { background-color: #D9E4E8; }
+/* Hatched like the dark squares of printed diagrams. */
+.light { background: var(--paper); }
+.dark { background: var(--hatch); }
+.last-move.light { background: var(--yellow); }
+.last-move.dark { background: repeating-linear-gradient(135deg, #d8ad00 0 1.5px, #ffd93a 1.5px 5px); }
+.selected-square.square { background: var(--pink); }
+.promotion-square.square { background: var(--pink); }
+.king-in-check.square { background: #ff6b81; }
 
-.piece { width: 86%; height: 86%; }
+.piece { width: 90%; height: 90%; pointer-events: none; }
+.arriving { position: relative; z-index: 3; animation: arrive 0.22s ease-out; }
+@keyframes arrive { from { translate: var(--from); } }
 
-.selected-square { background-color: #f0d264; }
-.last-move { background-color: #8fc48a; }
-.promotion-square { background-color: #5b9bd5; }
-.king-in-check { background-color: #dd6b5c; }
+.rank, .file { position: absolute; font: 700 clamp(0.75rem, 1.6vw, 1.15rem)/1 var(--tall); padding: 0.05em 0.15em; background: var(--paper); z-index: 1; }
+.light > :is(.rank, .file), .last-move > :is(.rank, .file) { background: none; }
+.rank { top: 0; left: 0; }
+.file { bottom: 0; right: 0; }
+.rank.rotated { inset: auto 0 0 auto; }
+.file.rotated { inset: 0 auto auto 0; }
 
-.safe-square {
-    position: absolute;
-    width: 30%;
-    height: 30%;
-    background-color: rgba(30, 90, 40, 0.55);
-    border-radius: 50%;
-    z-index: 1;
-}
+.safe-square { position: absolute; width: 30%; height: 30%; background: var(--ink); border: 2px solid var(--paper); border-radius: 50%; z-index: 2; }
+.safe-square.capture { width: 94%; height: 94%; background: none; border: clamp(4px, 0.7vw, 7px) solid var(--red); }
 
-.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-height: max(320px, calc(100vh - 210px), 0px); }
-.side app-move-list { flex: 1; min-height: 0; }
+.side { grid-area: side; display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; height: 0; min-height: 100%; }
+/* Takes the height left beside the board, and scrolls inside it. */
+.side app-move-list { flex: 1 1 0; min-height: 0; }
+.flip { min-height: 42px; color: var(--paper); border-color: var(--paper); }
+button.flip:hover:not(:disabled) { color: var(--ink); border-color: var(--yellow); }
 
-.game-over-message {
-    padding: 0.75rem 1rem;
-    background: var(--surface);
-    border: 1px solid #4da3ff;
-    border-radius: 8px;
-    font-weight: 500;
-}
+.game-over-message { padding: 0.8rem 1rem; background: var(--yellow); color: var(--ink); font: 700 1.7rem/1.1 var(--tall); }
 
 .promotion-dialog {
     display: flex;
     gap: 6px;
     padding: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+    background: var(--yellow);
+    box-shadow: 0 15px 40px rgb(0 0 0 / 0.45);
     z-index: 10;
     position: fixed;
     top: 50%;
@@ -79,12 +78,17 @@
     transform: translate(-50%, -50%);
 }
 
-.promotion-dialog button { padding: 6px; }
-.promotion-dialog img { display: block; width: 52px; height: 52px; }
-.promotion-dialog .close { align-self: flex-start; padding: 0 10px; font-size: 1.4rem; }
+.promotion-dialog button { padding: 4px; background: var(--paper); }
+.promotion-dialog button:hover:not(:disabled) { background: var(--pink); }
+.promotion-dialog img { display: block; width: 54px; height: 54px; max-width: none; }
+.promotion-dialog .close { align-self: stretch; padding: 0 12px; font-size: 1.4rem; }
 
-@media (max-width: 800px) {
-    .chess-game { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0; }
-    .chess-board { justify-self: center; border-radius: 0; --board: min(100%, 640px); }
-    .side { padding: 0 1rem; max-height: none; }
+@media (max-width: 860px) {
+    .chess-game { grid-template: "details" "board" "side" / minmax(0, 1fr); }
+    .chess-board { justify-self: center; width: min(100% + 2 * var(--gutter), 640px); }
+    .side { height: auto; min-height: 0; }
+    .side app-move-list { flex: none; }
+}
+@media (max-width: 420px) {
+    .promotion-dialog img { width: 44px; height: 44px; }
 }

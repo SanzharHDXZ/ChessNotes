@@ -63,6 +63,7 @@ export class OpponentBoardComponent extends ChessBoardComponent implements OnIni
       // The player may be looking at an earlier position.
       this.gameHistoryPointer = this.gameHistory.length - 1;
       this.updateBoard(rank(from), file(from), rank(to), file(to), promoted ?? null);
+      if (choice.played) this.copiedMoves.add(this.gameHistory.length - 1);
       this.played.emit(choice);
     } catch (error) {
       if (!this.destroyed) this.failed.emit(error);

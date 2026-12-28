@@ -83,6 +83,8 @@ ChessNotes is licensed under the [GNU Affero General Public License v3.0](LICENS
 
 Games against saved opponents use [Maia-3](https://github.com/CSSLab/maia3) by CSSLab, University of Toronto, also under AGPL-3.0. See [src/assets/maia/README.md](src/assets/maia/README.md) for the exact file and its source.
 
+The chess pieces and the icon were drawn for ChessNotes and share its license. The fonts (Sofia Sans, Sofia Sans Extra Condensed, Fira Sans Extra Condensed and Kalam) are under the SIL Open Font License 1.1; the build copies their license texts to `assets/licenses`.
+
 ---
 
 ## Contact

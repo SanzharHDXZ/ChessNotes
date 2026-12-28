@@ -68,6 +68,23 @@ describe('OpponentBoardComponent', () => {
     board.ngOnDestroy();
   });
 
+  it('marks only the moves that repeat saved games', async () => {
+    const move = (san: string, from: string, to: string, played: number) => ({ move: { san, from, to, color: 'w' }, played, seen: played });
+    const choose = jasmine.createSpy().and.returnValues(
+      Promise.resolve(move('e4', 'e2', 'e4', 3)), Promise.resolve(move('Nf3', 'g1', 'f3', 0)));
+    const { board } = setUp(Color.White, { choose } as unknown as OpponentBot);
+    board.ngOnInit();
+    await settled(board, Color.White);
+    expect(board.arrivedFrom(3, 4)).toContain('0% ');
+    expect(board.arrivedFrom(1, 4)).toBeNull();
+    board.move(6, 4);
+    board.move(4, 4);
+    await settled(board, Color.White);
+    expect(board.gameHistory).toHaveSize(4);
+    expect([...board.copiedMoves]).toEqual([1]);
+    board.ngOnDestroy();
+  });
+
   it('reports a failure and can try again', async () => {
     const choose = jasmine.createSpy().and.rejectWith(new Error('no model'));
     const { board, failures } = setUp(Color.White, { choose } as unknown as OpponentBot);

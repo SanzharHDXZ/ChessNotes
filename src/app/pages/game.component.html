@@ -1,41 +1,45 @@
-<main>
-  <section class="bar" *ngIf="notFound">
+<main class="band">
+  <section class="missing" *ngIf="notFound">
     <h1>Opponent not found</h1>
     <p>This opponent is not in your account. <a routerLink="/opponents">Back to opponents</a></p>
   </section>
 
-  <section class="bar" *ngIf="!notFound">
-    <div class="top">
-      <div>
-        <h1>{{ name || 'Opponent' }}</h1>
-        <p class="muted" *ngIf="name && !withFriend">You play {{ playerSide }}. Bot rating {{ rating }}.</p>
-        <p class="muted" *ngIf="withFriend">Take turns on this device.</p>
+  <ng-container *ngIf="!notFound">
+    <!-- Drawn once, either next to the board being set up or next to the one in play. -->
+    <ng-template #details>
+      <h1>{{ name || 'Opponent' }}</h1>
+      <p *ngIf="name && !withFriend">You play {{ playerSide }}. Bot rating {{ rating }}.</p>
+      <p *ngIf="withFriend">Take turns on this device.</p>
+
+      <div role="alert" class="notice error" *ngIf="error">
+        {{ error }}
+        <button type="button" (click)="moveFailed ? retryMove() : retryLoading()">Try again</button>
       </div>
+      <p role="status" class="status" *ngIf="!error && !withFriend">{{ status || lastMove || (bot ? 'Your move.' : '') }}</p>
+
       <div class="actions">
         <button type="button" *ngIf="bot || withFriend" (click)="newGame()">New game</button>
         <a *ngIf="opponentId" class="button" routerLink="/opponent" [queryParams]="{ id: opponentId }">Profile</a>
         <a *ngIf="!opponentId" class="button" routerLink="/play">Leave</a>
       </div>
+    </ng-template>
+
+    <div class="setting-up" *ngIf="!bot && !withFriend">
+      <div class="details"><ng-container *ngTemplateOutlet="details"></ng-container></div>
+      <div class="table">
+        <app-diagram [flipped]="playerSide === 'Black'"></app-diagram>
+        <div class="progress" aria-hidden="true" *ngIf="!error"><span [class.unknown]="downloaded === null" [style.width.%]="downloaded === null ? 100 : downloaded"></span></div>
+      </div>
     </div>
 
-    <p role="alert" class="notice error" *ngIf="error">
-      {{ error }}
-      <button type="button" (click)="moveFailed ? retryMove() : retryLoading()">Try again</button>
-    </p>
-    <p role="status" class="status" *ngIf="!error && !withFriend">{{ status || lastMove || (bot ? 'Your move.' : '') }}</p>
-  </section>
-
-  <ng-container *ngIf="bot">
-    <app-opponent-board *ngFor="let game of games" [bot]="bot" [botColor]="botColor"
-      (thinking)="onThinking($event)" (played)="onPlayed($event)" (failed)="onFailed($event)"></app-opponent-board>
+    <ng-container *ngIf="bot">
+      <app-opponent-board *ngFor="let game of games" [bot]="bot" [botColor]="botColor"
+        (thinking)="onThinking($event)" (played)="onPlayed($event)" (failed)="onFailed($event)">
+        <ng-container *ngTemplateOutlet="details"></ng-container>
+      </app-opponent-board>
+    </ng-container>
+    <ng-container *ngIf="withFriend">
+      <app-chess-board *ngFor="let game of games"><ng-container *ngTemplateOutlet="details"></ng-container></app-chess-board>
+    </ng-container>
   </ng-container>
-  <ng-container *ngIf="withFriend">
-    <app-chess-board *ngFor="let game of games"></app-chess-board>
-  </ng-container>
-
-  <p class="credit muted" *ngIf="!withFriend">
-    {{ opponentId ? 'New positions are' : 'Moves are' }} played by
-    <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a>, open source under AGPL-3.0 like
-    <a href="https://github.com/SanzharHDXZ/ChessNotes" target="_blank" rel="noopener">ChessNotes</a>.
-  </p>
 </main>

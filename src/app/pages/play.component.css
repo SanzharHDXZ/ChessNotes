@@ -1,6 +1,37 @@
-h1 { margin-bottom: 1.25rem; }
-.card .actions { margin-top: 0.9rem; }
-.card [role] { margin-top: 0.75rem; }
-fieldset { margin: 0.9rem 0; }
-fieldset label { display: inline-flex; align-items: center; gap: 0.4rem; margin-right: 1.25rem; padding: 0.35rem 0; cursor: pointer; }
-.actions .button { overflow-wrap: anywhere; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 3rem clamp(2rem, 5vw, 4.5rem); align-items: start; }
+h2 + p { margin-top: 0.6rem; }
+fieldset { margin: 1.75rem 0; }
+legend { margin-bottom: 0.5rem; font-weight: 600; }
+form > .primary { min-width: 14rem; }
+
+/* The stronger the level, the stronger the piece. */
+.levels span { align-content: end; padding: 1rem 0.4rem 0.8rem; text-align: center; line-height: 1.2; }
+.levels img { width: min(100%, 6.5rem); margin-bottom: 0.6rem; }
+.levels strong { font: 700 1.45rem/1 var(--tall); }
+.levels small { font-size: 1rem; font-weight: 400; }
+.levels .choice input:checked + span { background: var(--yellow); color: var(--ink); }
+.colors { max-width: 20rem; }
+
+.others { display: grid; }
+.others section { padding: clamp(1.25rem, 2.5vw, 1.9rem); }
+.others .button { margin-top: 1.25rem; }
+.opponents { background: var(--pink); }
+.friend { background: var(--yellow); }
+.others [role] { margin: 0.9rem 0 0; }
+ul { margin-top: 0.9rem; border-top: 2px solid var(--ink); max-height: 21rem; overflow-y: auto; }
+li a { display: block; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--ink); font: 700 1.6rem/1.1 var(--tall); text-decoration: none; overflow-wrap: anywhere; }
+li a:hover { background: var(--yellow); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .levels { flex-direction: column; }
+  .levels .choice span { grid-template-columns: 3rem 1fr auto; place-items: center start; gap: 0.75rem; padding: 0.3rem 1rem 0.3rem 0.6rem; }
+  .levels .choice + .choice span { border-left: 2px solid var(--ink); border-top: none; }
+  .levels .choice:first-of-type span { border-radius: 4px 4px 0 0; }
+  .levels .choice:last-of-type span { border-radius: 0 0 4px 4px; }
+  .levels img { width: 3rem; margin: 0; }
+  .colors { max-width: none; }
+  form > .primary { width: 100%; }
+}

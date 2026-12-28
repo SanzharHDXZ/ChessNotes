@@ -1,61 +1,71 @@
-<main class="page">
-  <a class="back" routerLink="/opponents">All opponents</a>
-
-  <p class="notice error" role="alert" *ngIf="error">{{ error }} <button type="button" *ngIf="!opponent" (click)="ngOnInit()">Try again</button></p>
-  <p class="notice" role="status" *ngIf="message && opponent">{{ message }}</p>
-  <h1 *ngIf="notFound">Opponent not found</h1>
-  <p role="status" *ngIf="!opponent && !notFound && !error">Loading…</p>
+<main>
+  <div class="head band" *ngIf="!opponent">
+    <a class="back" routerLink="/opponents">All opponents</a>
+    <h1 *ngIf="notFound">Opponent not found</h1>
+    <p role="status" class="waiting" *ngIf="!notFound && !error">Loading their games…</p>
+    <p class="notice error" role="alert" *ngIf="error">{{ error }} <button type="button" (click)="ngOnInit()">Try again</button></p>
+  </div>
 
   <ng-container *ngIf="opponent as person">
-    <div class="heading">
-      <div>
+    <div class="head band top">
+      <div class="who">
+        <a class="back" routerLink="/opponents">All opponents</a>
         <h1>{{ person.name }}</h1>
-        <span class="muted">{{ games.length }} {{ games.length === 1 ? 'game' : 'games' }}</span>
+        <p class="lead">{{ games.length }} {{ games.length === 1 ? 'game' : 'games' }} saved.
+          <a routerLink="/add-opponent" [queryParams]="{ to: person.name }">Add games</a></p>
       </div>
-      <a class="button" routerLink="/add-opponent" [queryParams]="{ to: person.name }">Add games</a>
+
+      <form class="play" (ngSubmit)="play()">
+        <h2>Play a practice game</h2>
+        <div class="settings">
+          <fieldset>
+            <legend>You play</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="color" value="white" [(ngModel)]="color"><span>White</span></label>
+              <label class="choice"><input type="radio" name="color" value="black" [(ngModel)]="color"><span>Black</span></label>
+            </div>
+          </fieldset>
+          <div>
+            <label for="rating">Bot rating</label>
+            <input id="rating" name="rating" type="number" step="50" required [min]="minRating" [max]="maxRating" [(ngModel)]="rating">
+          </div>
+        </div>
+        <button type="submit" class="primary" [disabled]="!canPlay">Start game</button>
+        <p class="small">
+          {{ ratingKnown ? 'The rating comes from the saved games.' : 'The saved games have no ratings, so set one.' }}
+          From {{ minRating }} to {{ maxRating }}, on the Lichess scale, which often runs higher than Chess.com and FIDE.
+          The first game downloads Maia, up to 26 MB.
+        </p>
+      </form>
     </div>
 
-    <form class="card play" (ngSubmit)="play()">
-      <h2>Play {{ person.name }}</h2>
-      <fieldset>
-        <legend>You play</legend>
-        <label><input type="radio" name="color" value="white" [(ngModel)]="color"> White</label>
-        <label><input type="radio" name="color" value="black" [(ngModel)]="color"> Black</label>
-      </fieldset>
-      <div>
-        <label for="rating">Bot rating</label>
-        <input id="rating" name="rating" type="number" step="50" required [min]="minRating" [max]="maxRating" [(ngModel)]="rating">
+    <div class="band body">
+      <p class="notice error" role="alert" *ngIf="error">{{ error }}</p>
+      <p class="notice" role="status" *ngIf="message">{{ message }}</p>
+
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" [attr.aria-selected]="tab === 'profile'" (click)="tab = 'profile'">Profile</button>
+        <button type="button" role="tab" [attr.aria-selected]="tab === 'games'" (click)="tab = 'games'">Games</button>
       </div>
-      <button type="submit" class="primary" [disabled]="!canPlay">Start game</button>
-      <p class="muted">
-        {{ ratingKnown ? 'The rating comes from the saved games.' : 'The saved games have no ratings, so set one.' }}
-        From {{ minRating }} to {{ maxRating }}, on the Lichess scale, which often runs higher than Chess.com and FIDE.
-        The first game downloads Maia, up to 26 MB.
-      </p>
-    </form>
 
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" [attr.aria-selected]="tab === 'profile'" (click)="tab = 'profile'">Profile</button>
-      <button type="button" role="tab" [attr.aria-selected]="tab === 'games'" (click)="tab = 'games'">Games</button>
-    </div>
+      <app-opponent-profile *ngIf="tab === 'profile'" [games]="games"></app-opponent-profile>
+      <ul *ngIf="tab === 'games'">
+        <li *ngFor="let game of games | slice:0:gamesShown">
+          <span class="names">{{ game.white || 'Unnamed' }} – {{ game.black || 'Unnamed' }}</span>
+          <span class="result">{{ game.result }}</span>
+          <span class="muted date">{{ game.date || 'No date' }}</span>
+        </li>
+        <li class="muted" *ngIf="games.length > gamesShown">and {{ games.length - gamesShown }} more</li>
+      </ul>
 
-    <app-opponent-profile *ngIf="tab === 'profile'" [games]="games"></app-opponent-profile>
-    <ul *ngIf="tab === 'games'">
-      <li *ngFor="let game of games | slice:0:gamesShown">
-        <span class="names">{{ game.white || 'Unnamed' }} – {{ game.black || 'Unnamed' }}</span>
-        <span>{{ game.result }}</span>
-        <span class="muted">{{ game.date || 'No date' }}</span>
-      </li>
-      <li class="muted" *ngIf="games.length > gamesShown">and {{ games.length - gamesShown }} more</li>
-    </ul>
-
-    <div class="actions delete">
-      <button type="button" class="link" *ngIf="!confirmingDelete" (click)="confirmingDelete = true">Delete opponent</button>
-      <ng-container *ngIf="confirmingDelete">
-        <span>Delete {{ person.name }} and all their games? This cannot be undone.</span>
-        <button type="button" class="danger" [disabled]="deleting" (click)="remove()">{{ deleting ? 'Deleting…' : 'Delete' }}</button>
-        <button type="button" [disabled]="deleting" (click)="confirmingDelete = false">Keep</button>
-      </ng-container>
+      <div class="actions delete">
+        <button type="button" class="link" *ngIf="!confirmingDelete" (click)="confirmingDelete = true">Delete opponent</button>
+        <ng-container *ngIf="confirmingDelete">
+          <span>Delete {{ person.name }} and all their games? This cannot be undone.</span>
+          <button type="button" class="danger" [disabled]="deleting" (click)="remove()">{{ deleting ? 'Deleting…' : 'Delete' }}</button>
+          <button type="button" [disabled]="deleting" (click)="confirmingDelete = false">Keep</button>
+        </ng-container>
+      </div>
     </div>
   </ng-container>
 </main>

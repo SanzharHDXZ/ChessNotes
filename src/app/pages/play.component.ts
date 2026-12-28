@@ -13,11 +13,11 @@ import { OpponentStore, OpponentSummary } from '../modules/opponents/opponent-st
 })
 export class PlayComponent implements OnInit {
   readonly levels = [
-    { name: 'Beginner', rating: 800 },
-    { name: 'Casual', rating: 1200 },
-    { name: 'Club player', rating: 1600 },
-    { name: 'Strong', rating: 2000 },
-    { name: 'Expert', rating: 2500 }
+    { name: 'Beginner', piece: 'pawn', rating: 800 },
+    { name: 'Casual', piece: 'knight', rating: 1200 },
+    { name: 'Club player', piece: 'bishop', rating: 1600 },
+    { name: 'Strong', piece: 'rook', rating: 2000 },
+    { name: 'Expert', piece: 'queen', rating: 2500 }
   ];
 
   opponents: OpponentSummary[] | null = null;

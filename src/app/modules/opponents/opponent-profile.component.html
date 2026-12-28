@@ -1,74 +1,86 @@
-<p role="status" *ngIf="!profile && !failed">Building the profile…</p>
-<p role="alert" *ngIf="failed">Could not build the profile from these games.</p>
+<p role="status" class="waiting" *ngIf="!profile && !failed">Building the profile…</p>
+<p role="alert" class="notice error" *ngIf="failed">Could not build the profile from these games.</p>
 
 <ng-template #badge let-level>
   <span class="badge" [ngClass]="level">{{ confidenceLabels[level] }}</span>
 </ng-template>
 
 <ng-container *ngIf="profile">
-  <p class="muted">
-    <strong>Solid</strong> is enough games to plan around. <strong>Rough</strong> is a tendency that may change.
-    <strong>Few games</strong> could be chance.
-  </p>
+  <ul class="key">
+    <li><span class="swatch solid" aria-hidden="true"></span> <span><strong>Solid</strong> is enough games to plan around.</span></li>
+    <li><span class="swatch rough" aria-hidden="true"></span> <span><strong>Rough</strong> is a tendency that may change.</span></li>
+    <li><span class="swatch few" aria-hidden="true"></span> <span><strong>Few games</strong> could be chance.</span></li>
+  </ul>
   <p class="muted" *ngIf="profile.setUpGames">
     {{ profile.setUpGames }} from a set-up position, counted only in the score.
   </p>
 
-  <section *ngFor="let entry of sides">
-    <h4>{{ entry.title }}</h4>
-    <p class="muted" *ngIf="!entry.side.games">No games yet.</p>
+  <div class="sides">
+    <section *ngFor="let entry of sides; let second = last" [class.black]="second">
+      <h2>{{ entry.title }}</h2>
+      <p *ngIf="!entry.side.games">No games yet.</p>
 
-    <ng-container *ngIf="entry.side.games">
-      <div class="row" *ngIf="scoreShare(entry.side.score) as score">
-        <span class="label">Score</span>
-        <ng-container *ngIf="score.total; else noResults">
-          <span>{{ percent(score) }}% ({{ entry.side.score.wins }} won, {{ entry.side.score.draws }} drawn, {{ entry.side.score.losses }} lost)</span>
-          <ng-container *ngTemplateOutlet="badge; context: { $implicit: confidence(score) }"></ng-container>
-        </ng-container>
-        <ng-template #noResults><span class="muted">No results recorded</span></ng-template>
+      <ng-container *ngIf="entry.side.games">
+        <div class="score" *ngIf="scoreShare(entry.side.score) as score">
+          <ng-container *ngIf="score.total; else noResults">
+            <div class="group-title">
+              <h3>Score</h3>
+              <ng-container *ngTemplateOutlet="badge; context: { $implicit: confidence(score) }"></ng-container>
+            </div>
+            <p class="figure">{{ percent(score) }}%</p>
+            <div class="results" aria-hidden="true">
+              <span class="won" *ngIf="entry.side.score.wins" [style.flex-grow]="entry.side.score.wins"></span>
+              <span class="drawn" *ngIf="entry.side.score.draws" [style.flex-grow]="entry.side.score.draws"></span>
+              <span class="lost" *ngIf="entry.side.score.losses" [style.flex-grow]="entry.side.score.losses"></span>
+            </div>
+            <p>{{ entry.side.score.wins }} won, {{ entry.side.score.draws }} drawn, {{ entry.side.score.losses }} lost</p>
+          </ng-container>
+          <ng-template #noResults><p>No results recorded</p></ng-template>
+        </div>
+
+        <div class="group" *ngFor="let group of entry.side.firstMoves | slice:0:choicesShown">
+          <div class="group-title">
+            <h3>{{ groupTitle(group) }}</h3>
+            <ng-container *ngTemplateOutlet="badge; context: { $implicit: confidence(group.choices[0]) }"></ng-container>
+          </div>
+          <div class="row" *ngFor="let choice of group.choices | slice:0:choicesShown">
+            <span class="label">{{ moveLabel(group, choice.move) }}</span>
+            <span class="count">{{ choice.count }} of {{ choice.total }}</span>
+            <span class="bar" aria-hidden="true"><span [ngClass]="confidence(choice)" [style.width.%]="percent(choice)"></span></span>
+          </div>
+        </div>
+
+        <div class="group" *ngIf="entry.side.openings.length">
+          <div class="group-title">
+            <h3>Openings</h3>
+            <ng-container *ngTemplateOutlet="badge; context: { $implicit: confidence(entry.side.openings[0]) }"></ng-container>
+          </div>
+          <p class="small">The label covers how often openings appear, not the results in each one.</p>
+          <div class="row" *ngFor="let opening of entry.side.openings | slice:0:openingsShown">
+            <span class="label">{{ opening.name }}</span>
+            <span class="count">{{ opening.count }} of {{ opening.total }}</span>
+            <span class="bar" aria-hidden="true"><span [ngClass]="confidence(opening)" [style.width.%]="percent(opening)"></span></span>
+            <span class="small detail" *ngIf="opening.variations.length">{{ variationText(opening.variations) }}</span>
+            <span class="small detail" *ngIf="scoreShare(opening.score).total">
+              {{ opening.score.wins }} won, {{ opening.score.draws }} drawn, {{ opening.score.losses }} lost
+            </span>
+          </div>
+          <p class="small more" *ngIf="entry.side.openings.length > openingsShown">
+            and {{ entry.side.openings.length - openingsShown }} more
+          </p>
+        </div>
+      </ng-container>
+    </section>
+  </div>
+
+  <section class="habits" *ngIf="habits.length">
+    <h2>Habits</h2>
+    <dl>
+      <div *ngFor="let habit of habits">
+        <dt>{{ habit.label }}</dt>
+        <dd>{{ habit.value }}</dd>
+        <dd><ng-container *ngTemplateOutlet="badge; context: { $implicit: habit.confidence }"></ng-container></dd>
       </div>
-
-      <div class="group" *ngFor="let group of entry.side.firstMoves | slice:0:choicesShown">
-        <div class="group-title">
-          <h5>{{ groupTitle(group) }}</h5>
-          <ng-container *ngTemplateOutlet="badge; context: { $implicit: confidence(group.choices[0]) }"></ng-container>
-        </div>
-        <div class="row" *ngFor="let choice of group.choices | slice:0:choicesShown">
-          <span class="label">{{ moveLabel(group, choice.move) }}</span>
-          <span class="bar" aria-hidden="true"><span [style.width.%]="percent(choice)"></span></span>
-          <span>{{ choice.count }} of {{ choice.total }}</span>
-        </div>
-      </div>
-
-      <div class="group" *ngIf="entry.side.openings.length">
-        <div class="group-title">
-          <h5>Openings</h5>
-          <ng-container *ngTemplateOutlet="badge; context: { $implicit: confidence(entry.side.openings[0]) }"></ng-container>
-        </div>
-        <p class="muted">The label covers how often openings appear, not the results in each one.</p>
-        <div class="row" *ngFor="let opening of entry.side.openings | slice:0:openingsShown">
-          <span class="label">
-            {{ opening.name }}
-            <span class="muted variations" *ngIf="opening.variations.length">{{ variationText(opening.variations) }}</span>
-          </span>
-          <span class="muted" *ngIf="scoreShare(opening.score).total">
-            {{ opening.score.wins }} won, {{ opening.score.draws }} drawn, {{ opening.score.losses }} lost
-          </span>
-          <span>{{ opening.count }} of {{ opening.total }}</span>
-        </div>
-        <p class="muted" *ngIf="entry.side.openings.length > openingsShown">
-          and {{ entry.side.openings.length - openingsShown }} more
-        </p>
-      </div>
-    </ng-container>
-  </section>
-
-  <section *ngIf="habits.length">
-    <h4>Habits</h4>
-    <div class="row" *ngFor="let habit of habits">
-      <span class="label">{{ habit.label }}</span>
-      <span>{{ habit.value }}</span>
-      <ng-container *ngTemplateOutlet="badge; context: { $implicit: habit.confidence }"></ng-container>
-    </div>
+    </dl>
   </section>
 </ng-container>

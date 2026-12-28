@@ -5,18 +5,22 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../account/auth.service';
 import { Site } from '../modules/opponents/game-download';
 import { OpponentStore, OpponentSummary } from '../modules/opponents/opponent-store.service';
+import { DemoGameComponent } from './demo-game.component';
 
 const RECENT_SHOWN = 4;
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, DemoGameComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
 })
 export class HomeComponent implements OnInit {
   readonly account = this.auth.account;
+  readonly moveNumbers = Array.from({ length: 20 }, (_, i) => i + 1);
+  /** The quotes came from the old site. They stay hidden until the author confirms that they are real. */
+  readonly quotesConfirmed: boolean = false;
   site: Site = 'chesscom';
   username = '';
   recent: OpponentSummary[] = [];
