@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Color, FENChar } from 'src/app/chess-logic/models';
-import { OpponentBot } from './bot';
+import { BotMove, OpponentBot } from './bot';
 import { MaiaService } from './maia.service';
 import { OpponentBoardComponent } from './opponent-board.component';
 
@@ -68,10 +68,12 @@ describe('OpponentBoardComponent', () => {
     board.ngOnDestroy();
   });
 
-  it('marks only the moves that repeat saved games', async () => {
-    const move = (san: string, from: string, to: string, played: number) => ({ move: { san, from, to, color: 'w' }, played, seen: played });
+  it('marks the moves that come from saved games', async () => {
+    const move = (san: string, from: string, to: string, played: number, habit?: BotMove['habit']) =>
+      ({ move: { san, from, to, color: 'w' }, played, seen: played, habit });
     const choose = jasmine.createSpy().and.returnValues(
-      Promise.resolve(move('e4', 'e2', 'e4', 3)), Promise.resolve(move('Nf3', 'g1', 'f3', 0)));
+      Promise.resolve(move('e4', 'e2', 'e4', 3)), Promise.resolve(move('Nf3', 'g1', 'f3', 0)),
+      Promise.resolve(move('Bc4', 'f1', 'c4', 0, { played: 2, seen: 3 })));
     const { board } = setUp(Color.White, { choose } as unknown as OpponentBot);
     board.ngOnInit();
     await settled(board, Color.White);
@@ -81,7 +83,11 @@ describe('OpponentBoardComponent', () => {
     board.move(4, 4);
     await settled(board, Color.White);
     expect(board.gameHistory).toHaveSize(4);
-    expect([...board.copiedMoves]).toEqual([1]);
+    expect([[...board.copiedMoves], [...board.habitMoves]]).toEqual([[1], []]);
+    board.move(6, 0);
+    board.move(5, 0);
+    await settled(board, Color.White);
+    expect([[...board.copiedMoves], [...board.habitMoves]]).toEqual([[1], [5]]);
     board.ngOnDestroy();
   });
 

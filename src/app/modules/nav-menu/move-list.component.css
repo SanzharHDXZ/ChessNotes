@@ -1,5 +1,5 @@
 /* A score sheet: printed lines, moves written by hand. */
-:host { display: flex; flex-direction: column; background: var(--paper); color: var(--ink); }
+:host { --stripes: repeating-linear-gradient(135deg, var(--pink) 0 3px, var(--paper) 3px 6px); display: flex; flex-direction: column; background: var(--paper); color: var(--ink); }
 
 .top { display: grid; grid-template-columns: 1fr 1fr; padding: 0.5rem 0 0.4rem 3.1rem; font-weight: 700; border-bottom: 2px solid var(--ink); }
 /* Ruled even where nothing is written yet. */
@@ -10,10 +10,13 @@
 
 .move { justify-self: start; justify-content: flex-start; min-height: 0; height: 1.9rem; padding: 0.25rem 0.6rem 0; border: none; border-radius: 2px; font: 1.2rem/1 var(--hand); color: var(--blue); }
 .move.copied { background: var(--pink); color: var(--ink); }
+.move.habit { background: var(--stripes); color: var(--ink); }
 .move.current-move { box-shadow: 0 0 0 2px var(--ink); }
 
 .legend { padding: 0.4rem 0.75rem; font-size: 0.95rem; border-top: 1px solid var(--rule); }
+.legend + .legend { padding-top: 0; border-top: none; }
 mark { padding: 0 0.3em; background: var(--pink); color: inherit; }
+mark.habit { background: var(--stripes); }
 
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
 .steps button { min-height: 44px; border: none; border-radius: 0; padding: 0.2rem; font-size: 1.5rem; }

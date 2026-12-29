@@ -65,16 +65,16 @@
     <section class="band body honest">
       <h2>What the bot repeats, and where Maia takes over</h2>
       <ol class="fade" aria-hidden="true">
-        <li *ngFor="let move of moveNumbers" [class.theirs]="move < 9" [class.mixed]="move >= 9 && move < 12">{{ move }}</li>
+        <li *ngFor="let move of moveNumbers" [class.theirs]="move < 6" [class.mixed]="move >= 6 && move < 10">{{ move }}</li>
       </ol>
       <div class="halves">
         <div>
           <h3>In the opening</h3>
-          <p>The bot repeats moves your opponent played in their saved games. The more games you load, the further it can follow them.</p>
+          <p>The bot repeats moves your opponent played in their saved games, and prefers the popular ones. The more games you load, the further it can follow them.</p>
         </div>
         <div>
-          <h3>After about move 10</h3>
-          <p>Positions are usually new by then. <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a>, a neural network that plays like people, chooses a move for their rating. Expect a human-like game at the right level, not a copy of the person.</p>
+          <h3>In a new position</h3>
+          <p>Sooner or later the game leaves everything your opponent has played. In the opening the bot then looks for a move they played with the same setup of their pieces. Otherwise <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a>, a neural network that plays like people, chooses a move for their rating. Expect a human-like game at the right level, not a copy of the person.</p>
         </div>
       </div>
     </section>

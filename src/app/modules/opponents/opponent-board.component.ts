@@ -72,7 +72,7 @@ export class OpponentBoardComponent extends ChessBoardComponent implements OnIni
       const start = performance.now();
       const choice = await this.bot.choose(this.chessBoard.boardAsFEN);
       const legalMoves = [...this.safeSquares.values()].reduce((sum, targets) => sum + targets.length, 0);
-      const left = this.pause(choice.played > 0, legalMoves) - (performance.now() - start);
+      const left = this.pause(choice.played > 0 || !!choice.habit, legalMoves) - (performance.now() - start);
       await new Promise(resolve => setTimeout(resolve, left));
       if (this.destroyed) return;
       const { from, to, promotion, color } = choice.move;
@@ -80,6 +80,7 @@ export class OpponentBoardComponent extends ChessBoardComponent implements OnIni
       this.gameHistoryPointer = this.gameHistory.length - 1;
       this.updateBoard(rank(from), file(from), rank(to), file(to), promotedPiece(promotion, color));
       if (choice.played) this.copiedMoves.add(this.gameHistory.length - 1);
+      if (choice.habit) this.habitMoves.add(this.gameHistory.length - 1);
       this.played.emit(choice);
     } catch (error) {
       if (!this.destroyed) this.failed.emit(error);

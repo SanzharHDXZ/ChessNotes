@@ -34,6 +34,7 @@ export class ChessBoardComponent implements OnInit, OnDestroy {
   public gameHistoryPointer: number = 0;
   /** Numbers of the moves repeated from saved games, counted from 1. Only an opponent's bot has them. */
   public readonly copiedMoves = new Set<number>();
+  public readonly habitMoves = new Set<number>();
 
   // promotion properties
   public isPromotionActive: boolean = false;

@@ -15,12 +15,12 @@
 
 - **Opponent profile.** Enter a Chess.com or Lichess nickname, or load a PGN file. You see the openings they choose, their results and their habits. Each number says how far to trust it: *Solid*, *Rough* or *Few games*.
 - **Prep sheet.** One printable page on one opponent: what to expect, where they do worse, what to play, and the mistakes they repeat, checked by Stockfish.
-- **Practice games.** The bot plays moves from their saved games. When a position is new, Maia-3 picks a move that a person of the rating you set would play.
+- **Practice games.** The bot plays moves from their saved games. When a position is new, it looks for a move they played with the same setup of their pieces. Otherwise Maia-3 picks a move that a person of the rating you set would play.
 - **Past games.** Click any saved game to step through it on a board.
 - **Tournaments.** Keep the players and rounds of an event together and tick off who you are ready for.
 - **Grandmasters.** 20 ready-made bots that open like well-known players, made from public Lichess games.
 
-The bot is not a copy of a person. It repeats the opening moves they have played; the rest of the game is Maia's.
+The bot is not a copy of a person. It repeats moves they have played in the opening; the rest of the game is Maia's.
 
 ## Screenshots
 
@@ -35,9 +35,10 @@ Alex Example is not a real person: these are public Lichess games with the names
 ## How the bot chooses a move
 
 1. It looks up the position in the opponent's saved games and counts what they played there.
-2. Maia-3 gives every legal move the chance that a person of the chosen rating would play it. Very unlikely moves are left out.
-3. The two are mixed. A move the opponent has played even once counts four times as much as Maia, and more games count for more.
-4. One move is drawn at random by these chances, so the bot varies like a person does.
+2. If they have been here before, the bot repeats one of their three most popular moves. The top ones get an extra lead: a move played three times as often is chosen nine times as often. This keeps the game in their openings longer, and the bot still varies.
+3. If the position is new, Maia-3 gives every legal move the chance that a person of the chosen rating would play it.
+4. During the first 12 moves the bot then looks for positions where the opponent's own pieces stood the same way, and counts what they played there. A move's weight is this share times Maia's chance, so the bot prefers habits that also make sense on the whole board. One of the top three is played, and the score sheet shows habits with pink stripes.
+5. Otherwise the move is Maia's: very unlikely moves are left out, and one is drawn by the chances.
 
 Maia and Stockfish both run in the visitor's browser. No chess engine runs on a server.
 

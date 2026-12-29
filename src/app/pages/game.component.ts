@@ -114,11 +114,13 @@ export class GameComponent implements OnInit {
     this.status = thinking ? `${this.famous ? 'The bot' : this.name} is thinking…` : '';
   }
 
-  onPlayed({ move, played, seen }: BotMove): void {
+  onPlayed({ move, played, seen, habit }: BotMove): void {
     this.hint = '';
     const games = `${this.famous ? 'Lichess' : 'saved'} ${seen === 1 ? 'game' : 'games'}`;
     if (played) {
       this.lastMove = `${move.san}: played in ${played} of ${seen} ${games} from this position.`;
+    } else if (habit) {
+      this.lastMove = `${move.san}: in other positions with the same piece setup, ${this.name} played it ${habit.played} of ${habit.seen} ${habit.seen === 1 ? 'time' : 'times'}.`;
     } else if (seen) {
       this.lastMove = `${move.san}: chosen by Maia. ${this.name} played something else here in ${seen} ${games}.`;
     } else {

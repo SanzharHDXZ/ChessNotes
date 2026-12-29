@@ -3,13 +3,14 @@
     <p *ngIf="!moveList.length" class="empty">Moves appear here.</p>
     <div *ngFor="let move of moveList; let moveNumber = index" class="row">
         <span class="number">{{moveNumber + 1}}</span>
-        <button type="button" class="move" [class.current-move]="moveNumber * 2 + 1 === gameHistoryPointer" [class.copied]="copiedMoves.has(moveNumber * 2 + 1)"
+        <button type="button" class="move" [class.current-move]="moveNumber * 2 + 1 === gameHistoryPointer" [class.copied]="copiedMoves.has(moveNumber * 2 + 1)" [class.habit]="habitMoves.has(moveNumber * 2 + 1)"
             (click)="showPreviousPosition(moveNumber * 2 + 1)">{{move[0]}}</button>
-        <button type="button" *ngIf="move[1]" class="move" [class.current-move]="moveNumber * 2 + 2 === gameHistoryPointer" [class.copied]="copiedMoves.has(moveNumber * 2 + 2)"
+        <button type="button" *ngIf="move[1]" class="move" [class.current-move]="moveNumber * 2 + 2 === gameHistoryPointer" [class.copied]="copiedMoves.has(moveNumber * 2 + 2)" [class.habit]="habitMoves.has(moveNumber * 2 + 2)"
             (click)="showPreviousPosition(moveNumber * 2 + 2)">{{move[1]}}</button>
     </div>
 </div>
 <p class="legend" *ngIf="copiedMoves.size"><mark>Pink</mark> moves repeat their saved games.</p>
+<p class="legend" *ngIf="habitMoves.size"><mark class="habit">Striped</mark> moves: same setup, new position.</p>
 
 <div class="steps">
     <button type="button" aria-label="First position" [disabled]="gameHistoryPointer === 0" (click)="showPreviousPosition(0)">«</button>

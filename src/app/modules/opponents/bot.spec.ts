@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { OpponentBot, collectPlayedMoves, estimateRating, mixChances, pickMove, thinkingMs } from './bot';
+import { OpponentBot, collectPlayedMoves, estimateRating, habitChances, pickMove, repeatChances, thinkingMs, withoutRareMoves } from './bot';
 import { ProfileGame } from './profile';
 
 const game = (opponentSide: 'white' | 'black', moves: string): ProfileGame =>
@@ -20,21 +20,82 @@ describe('opponent bot', () => {
     expect([...played.values()].reduce((sum, moves) => sum + moves.size, 0)).toBe(5);
   });
 
-  it('trusts the saved games more as they grow', () => {
-    const maia = new Map([['e5', 0.8], ['c5', 0.2]]);
-    expect(mixChances(new Map([['c5', 1]]), maia).get('c5')).toBeCloseTo(0.84);
-    expect(mixChances(new Map([['c5', 9]]), maia).get('c5')).toBeCloseTo(0.978);
-    expect(mixChances(new Map(), maia)).toEqual(maia);
+  it('prefers the most popular moves but still varies', () => {
+    const chances = repeatChances(new Map([['c5', 30], ['e5', 10]]));
+    expect(chances.get('c5')).toBeCloseTo(0.9);
+    expect(chances.get('e5')).toBeCloseTo(0.1);
+    expect([...repeatChances(new Map([['c5', 1]]))]).toEqual([['c5', 1]]);
+  });
+
+  it('repeats only the three most popular moves', () => {
+    expect([...repeatChances(new Map([['a3', 1], ['d4', 5], ['e4', 9], ['c4', 3], ['h3', 1]])).keys()]).toEqual(['e4', 'd4', 'c4']);
+  });
+
+  it('plays habits in a new position, unless Maia finds them unlikely', async () => {
+    // White has only played Nf3 and Bb5 after 1. e4 e5, and Black now answers with something new.
+    const played = await collectPlayedMoves([...Array(3).fill(game('white', 'e4 e5 Nf3 Nc6 Bb5')), game('white', 'e4 e5 Nf3 Nc6 Bc4')]);
+    const chess = new Chess();
+    for (const san of ['e4', 'e5', 'Nf3', 'a6']) chess.move(san);
+    const choose = (maia: [string, number][]) => new OpponentBot(played, async () => new Map(maia), () => 0).choose(chess.fen());
+
+    const habit = await choose([['Nxe5', 0.6], ['Bb5', 0.3], ['Bc4', 0.1]]);
+    expect([habit.move.san, habit.played, habit.seen, habit.habit]).toEqual(['Bb5', 0, 0, { played: 3, seen: 4 }]);
+    const sane = await choose([['Nxe5', 0.6], ['Bb5', 0.01], ['Bc4', 0.39]]);
+    expect([sane.move.san, sane.habit]).toEqual(['Bc4', { played: 1, seen: 4 }]);
+    const maia = await choose([['Nxe5', 0.98], ['Bb5', 0.01], ['Bc4', 0.01]]);
+    expect([maia.move.san, maia.habit]).toEqual(['Nxe5', undefined]);
+  });
+
+  it('lets Maia choose between habits', () => {
+    const setup = new Map([['Bb5', 10], ['Bc4', 10]]);
+    const chances = habitChances(setup, new Map([['Bb5', 0.1], ['Bc4', 0.4], ['Nxe5', 0.5]]));
+    expect(chances.get('Bc4')! / chances.get('Bb5')!).toBeGreaterThan(7);
+    expect(chances.get('Nxe5')!).toBeLessThan(0.01);
+    expect([...chances.values()].reduce((sum, chance) => sum + chance, 0)).toBeCloseTo(1);
+    // One game is weak evidence for a move that Maia hardly expects.
+    const once = habitChances(new Map([['Na3', 1]]), new Map([['Na3', 0.03], ['d4', 0.97]]));
+    expect(once.get('d4')!).toBeGreaterThan(once.get('Na3')!);
+  });
+
+  it('recognises a habit that gives check in one of the positions', async () => {
+    const played = await collectPlayedMoves([game('white', 'e4 c5 Nf3 d6 Bb5+')]);
+    const chess = new Chess();
+    for (const san of ['e4', 'c5', 'Nf3', 'e6']) chess.move(san);
+    const choice = await new OpponentBot(played, async () => new Map([['d4', 0.6], ['Bb5', 0.4]]), () => 0).choose(chess.fen());
+    expect([choice.move.san, choice.habit]).toEqual(['Bb5', { played: 1, seen: 1 }]);
+  });
+
+  it('leaves habits after the opening', async () => {
+    const played = await collectPlayedMoves([game('white', 'e4 e5 Nf3')]);
+    const choice = await new OpponentBot(played, async () => new Map([['Nf3', 0.1], ['d4', 0.9]]), () => 0.5)
+      .choose('rnbqkbnr/ppp1pppp/3p4/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 13');
+    expect([choice.move.san, choice.habit]).toEqual(['d4', undefined]);
+  });
+
+  it('asks Maia only when the saved games have no move to repeat', async () => {
+    const predict = jasmine.createSpy().and.callFake(evenly);
+    const bot = new OpponentBot(await collectPlayedMoves([game('white', 'e4 e5 Nf3')]), predict);
+    const chess = new Chess();
+    expect((await bot.choose(chess.fen())).move.san).toBe('e4');
+    expect(predict).not.toHaveBeenCalled();
+    chess.move('d4');
+    chess.move('d5');
+    expect((await bot.choose(chess.fen())).played).toBe(0);
+    expect(predict).toHaveBeenCalledTimes(1);
   });
 
   it('drops very unlikely Maia moves but keeps the best one', () => {
-    expect([...mixChances(new Map(), new Map([['e4', 0.985], ['h4', 0.015]])).keys()]).toEqual(['e4']);
+    expect([...withoutRareMoves(new Map([['e4', 0.985], ['h4', 0.015]])).keys()]).toEqual(['e4']);
     const spread = new Map(Array.from({ length: 100 }, (_, i) => [`move ${i}`, i === 7 ? 0.0199 : 0.0099] as const));
-    expect([...mixChances(new Map(), spread).keys()]).toEqual(['move 7']);
+    expect([...withoutRareMoves(spread).keys()]).toEqual(['move 7']);
   });
 
-  it('ignores a remembered move that is not legal now', () => {
-    expect([...mixChances(new Map([['exd6', 5]]), new Map([['e6', 1]])).keys()]).toEqual(['e6']);
+  it('ignores a remembered move that is not legal now', async () => {
+    const played = await collectPlayedMoves(Array.from({ length: 5 }, () => game('white', 'e4 a6 e5 d5 exd6')));
+    const onlyE6 = async () => new Map([['e6', 1]]);
+    // The same position, but Black's last move was not d7-d5, so taking en passant is not allowed.
+    const choice = await new OpponentBot(played, onlyE6).choose('rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3');
+    expect([choice.move.san, choice.played, choice.seen]).toEqual(['e6', 0, 5]);
   });
 
   it('picks in proportion to the chances', () => {

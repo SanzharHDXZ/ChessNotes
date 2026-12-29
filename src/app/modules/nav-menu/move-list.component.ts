@@ -15,6 +15,8 @@ export class MoveListComponent implements OnChanges {
   @Input({ required: true }) public gameHistoryLength: number = 1;
   /** Numbers of the bot's moves that repeat the opponent's saved games, counted from 1. */
   @Input() public copiedMoves: ReadonlySet<number> = new Set();
+  /** Numbers of the bot's moves in new positions that the opponent played with the same setup of their pieces. */
+  @Input() public habitMoves: ReadonlySet<number> = new Set();
   @Output() public showPreviousPositionEvent = new EventEmitter<number>();
   @ViewChild('list') private list?: ElementRef<HTMLElement>;
 

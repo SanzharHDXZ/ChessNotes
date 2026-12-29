@@ -79,5 +79,7 @@ describe('GameComponent', () => {
     expect(page.lastMove).toBe('e4: played in 3 of 5 Lichess games from this position.');
     page.onPlayed({ move, played: 0, seen: 0 });
     expect(page.lastMove).toContain('chosen by Maia');
+    page.onPlayed({ move, played: 0, seen: 0, habit: { played: 3, seen: 5 } });
+    expect(page.lastMove).toBe('e4: in other positions with the same piece setup, Magnus Carlsen played it 3 of 5 times.');
   });
 });

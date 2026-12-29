@@ -15,13 +15,26 @@ export interface BotMove {
   played: number;
   /** Saved games that reached this position with the opponent to move. */
   seen: number;
+  /** Set when the position is new, but the opponent played this move elsewhere with the same setup of their pieces. */
+  habit?: { played: number; seen: number };
 }
 
 /**
- * How many saved games Maia's opinion is worth. A move seen once already outweighs Maia four to one.
- * Of the weights tried on 15 Lichess players, this one best predicted moves in their later games.
+ * A move played three times as often as another is chosen nine times as often. Rare moves lead out of the
+ * saved games sooner, so this keeps the bot in the opponent's openings longer while they still vary.
  */
-const MAIA_WEIGHT = 0.25;
+const POPULARITY = 2;
+/** The bot repeats only this many of the opponent's most popular moves in a position. */
+const TOP_MOVES = 3;
+/** After this move the setup of one side's pieces hardly ever repeats. */
+const HABIT_MOVES = 12;
+/**
+ * How a habit is mixed with Maia: its share of the games with this setup, times Maia's chance. Maia's own opinion
+ * counts as this many games. With both numbers the bot played grandmasters' real moves in 57% of new positions with
+ * a familiar setup, against 46% for Maia alone and 51% when Maia only ruled out unlikely habits.
+ */
+const MAIA_GAMES = 0.3;
+const HABIT_LEAD = 1.5;
 /** Maia gives every legal move some chance; rarer ones than this would look like random blunders. */
 const RAREST_MOVE = 0.02;
 const GAMES_PER_CHUNK = 10;
@@ -46,23 +59,52 @@ export const collectPlayedMoves = remembered(async (games: ProfileGame[]): Promi
   return played;
 });
 
-function withoutRareMoves(chances: MoveChances): MoveChances {
+export function withoutRareMoves(chances: MoveChances): MoveChances {
   const best = Math.max(...chances.values());
   const kept = [...chances].filter(([, chance]) => chance >= RAREST_MOVE || chance === best);
   const total = kept.reduce((sum, [, chance]) => sum + chance, 0);
   return new Map(kept.map(([san, chance]) => [san, chance / total]));
 }
 
-/** Mixes the opponent's own moves with Maia's; the more games reached the position, the less Maia counts. */
-export function mixChances(played: ReadonlyMap<string, number>, maia: MoveChances): MoveChances {
-  const human = withoutRareMoves(maia);
-  // Positions are matched without en passant, so a move from a saved game may not be legal here.
-  const known = [...played].filter(([san]) => maia.has(san));
-  const seen = known.reduce((sum, [, count]) => sum + count, 0);
-  const mixed: MoveChances = new Map([...human].map(([san, chance]) => [san, chance * MAIA_WEIGHT / (seen + MAIA_WEIGHT)]));
-  for (const [san, count] of known) mixed.set(san, (mixed.get(san) ?? 0) + count / (seen + MAIA_WEIGHT));
-  return mixed;
+/** How likely the bot is to play each of the top moves: the leading ones get an extra lead. */
+export function repeatChances(played: ReadonlyMap<string, number>, lead = POPULARITY): MoveChances {
+  const weights = [...played]
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, TOP_MOVES)
+    .map(([san, count]) => [san, count ** lead] as const);
+  const all = weights.reduce((sum, [, weight]) => sum + weight, 0);
+  return new Map(weights.map(([san, weight]) => [san, weight / all]));
 }
+
+/** Where the pieces of the side to move stand, whatever the other side has done. */
+function setupOf(position: string): string {
+  const [placement, turn] = position.split(' ', 2);
+  const theirs = turn === 'w' ? /[a-z]/g : /[A-Z]/g;
+  return turn + placement.replace(/\d/g, empty => '.'.repeat(Number(empty))).replace(theirs, '.');
+}
+
+/** The same move may give check in one position and not in another. */
+const withoutCheck = (san: string) => san.replace(/[+#]$/, '');
+
+function collectHabits(played: PlayedMoves): PlayedMoves {
+  const habits: PlayedMoves = new Map();
+  for (const [position, moves] of played) {
+    const setup = setupOf(position);
+    const counts = habits.get(setup) ?? new Map<string, number>();
+    habits.set(setup, counts);
+    for (const [san, count] of moves) counts.set(withoutCheck(san), (counts.get(withoutCheck(san)) ?? 0) + count);
+  }
+  return habits;
+}
+
+/** What the opponent would play in a new position, from their habits with this setup and Maia's view of the whole board. */
+export function habitChances(setup: ReadonlyMap<string, number>, maia: MoveChances): MoveChances {
+  const weights = [...withoutRareMoves(maia)].map(([san, chance]) =>
+    [san, chance * ((setup.get(withoutCheck(san)) ?? 0) + MAIA_GAMES * chance) / (total(setup) + MAIA_GAMES)] as const);
+  return repeatChances(new Map(weights), HABIT_LEAD);
+}
+
+const total = (counts: ReadonlyMap<string, number>) => [...counts.values()].reduce((sum, count) => sum + count, 0);
 
 export function pickMove(chances: MoveChances, random: number): string {
   let left = random;
@@ -85,6 +127,8 @@ export function thinkingMs(knowsTheMove: boolean, legalMoves: number, random = M
 }
 
 export class OpponentBot {
+  private habits?: PlayedMoves;
+
   constructor(
     private readonly played: PlayedMoves,
     private readonly predict: (chess: Chess) => Promise<MoveChances>,
@@ -95,12 +139,26 @@ export class OpponentBot {
     // The board has already checked the position; its FEN need not satisfy chess.js in every detail.
     const chess = new Chess(fen, { skipValidation: true });
     const counts = this.played.get(positionKey(chess)) ?? new Map<string, number>();
-    const san = pickMove(mixChances(counts, await this.predict(chess)), this.random());
-    return {
-      move: chess.move(san),
-      played: counts.get(san) ?? 0,
-      seen: [...counts.values()].reduce((sum, count) => sum + count, 0)
-    };
+    // Positions are matched without en passant, so a move from a saved game may not be legal here.
+    const legal = new Set(chess.moves());
+    const known = new Map([...counts].filter(([san]) => legal.has(san)));
+    const seen = total(counts);
+    if (known.size) {
+      const san = pickMove(repeatChances(known), this.random());
+      return { move: chess.move(san), played: counts.get(san) ?? 0, seen };
+    }
+
+    const maia = await this.predict(chess);
+    const setup = this.habitsAt(chess);
+    const san = pickMove(setup.size ? habitChances(setup, maia) : withoutRareMoves(maia), this.random());
+    const times = setup.get(withoutCheck(san));
+    return { move: chess.move(san), played: 0, seen, habit: times ? { played: times, seen: total(setup) } : undefined };
+  }
+
+  private habitsAt(chess: Chess): ReadonlyMap<string, number> {
+    if (chess.moveNumber() > HABIT_MOVES) return new Map();
+    this.habits ??= collectHabits(this.played);
+    return this.habits.get(setupOf(positionKey(chess))) ?? new Map();
   }
 }
 
