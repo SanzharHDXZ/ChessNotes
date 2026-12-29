@@ -43,6 +43,11 @@
                 "output": "assets/licenses/kalam"
               },
               {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource/permanent-marker",
+                "output": "assets/licenses/permanent-marker"
+              },
+              {
                 "glob": "ort.wasm.min.mjs",
                 "input": "node_modules/onnxruntime-web/dist",
                 "output": "assets/ort"

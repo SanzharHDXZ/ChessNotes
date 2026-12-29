@@ -194,7 +194,7 @@ export class PrepComponent implements OnInit, OnDestroy {
       ...section('What to play', (this.targets ?? []).map(({ line, score }) => `${moveText(line)} (${this.results(score)})`)),
       ...section('Mistakes they repeat', (this.mistakes ?? []).map(({ line, played, seen, better, answer }) =>
         `${moveText(line)}? in ${played} of ${seen}. Better was ${better}. You play ${moveText(answer, line.length)}`)),
-      '', 'Made with ChessNotes from saved games. Mistakes checked by Stockfish.'
+      '', 'Made with ChessNotes: REBORN from saved games. Mistakes checked by Stockfish.'
     ].join('\n');
   }
 

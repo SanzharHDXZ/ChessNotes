@@ -1,15 +1,15 @@
 <p align="center"><img src="src/assets/chessnotes-icon.svg" width="96" height="96" alt=""></p>
 
-<h1 align="center">ChessNotes</h1>
+<h1 align="center">ChessNotes: REBORN</h1>
 
 <p align="center">
   Prepare for the person you play next.<br>
   Load their games, see what they play, then practise against a bot that repeats their opening moves.
 </p>
 
-<p align="center"><b><a href="https://chessnotes-app.pages.dev">Open ChessNotes</a></b></p>
+<p align="center"><b><a href="https://chessnotes-app.pages.dev">Open ChessNotes: REBORN</a></b></p>
 
-![The home page of ChessNotes: a board next to a score sheet, with the opponent's own moves marked in pink](.github/images/home.webp)
+![The home page of ChessNotes REBORN: a board next to a score sheet, with the opponent's own moves marked in pink](.github/images/home.webp)
 
 ## What it does
 
@@ -105,15 +105,15 @@ The tests open Chrome.
 
 ## License
 
-ChessNotes is open source under the [GNU Affero General Public License v3.0](LICENSE). If you run a changed version for other people, the license asks you to offer them its source code.
+ChessNotes: REBORN is open source under the [GNU Affero General Public License v3.0](LICENSE). If you run a changed version for other people, the license asks you to offer them its source code.
 
 - **Maia-3** by CSSLab, University of Toronto: AGPL-3.0. [Exact file and source](src/assets/maia/README.md)
 - **Stockfish**: GPL-3.0. [Exact files and source](src/assets/stockfish/README.md)
 - **Grandmasters' moves** come from Lichess games, released under CC0. [How they were made](src/assets/famous/README.md)
-- **Fonts** (Sofia Sans, Sofia Sans Extra Condensed, Fira Sans Extra Condensed and Kalam): SIL Open Font License 1.1. The build copies their license texts to `assets/licenses`.
+- **Fonts** (Sofia Sans, Sofia Sans Extra Condensed, Fira Sans Extra Condensed and Kalam): SIL Open Font License 1.1. Permanent Marker, used for the word REBORN: Apache License 2.0. The build copies their license texts to `assets/licenses`.
 - **The chess pieces and the icon** were drawn for ChessNotes and share its license.
 
-ChessNotes is not affiliated with Chess.com, Lichess or the players named on the site.
+ChessNotes: REBORN is not affiliated with Chess.com, Lichess or the players named on the site.
 
 ## Contact
 

@@ -51,3 +51,10 @@
   font-display: swap;
   src: url("~@fontsource/kalam/files/kalam-latin-400-normal.woff2") format("woff2");
 }
+
+/* A marker, only for REBORN in the site's name. */
+@font-face {
+  font-family: "Permanent Marker";
+  font-display: swap;
+  src: url("~@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2") format("woff2");
+}

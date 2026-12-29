@@ -3,6 +3,9 @@ nav { display: flex; align-items: center; gap: 0.25rem; height: var(--header); }
 
 .brand { display: flex; align-items: center; gap: 0.5rem; margin-right: 1.25rem; font: 800 1.95rem/1 var(--tall); text-decoration: none; }
 .brand svg { height: 42px; }
+.wordmark { display: flex; align-items: center; gap: 0.5rem; }
+/* Written over the printed name with a marker. */
+.wordmark small { font: 400 0.9em/1 "Permanent Marker", var(--hand); color: var(--bar-marker); transform: rotate(-5deg); }
 .ink { fill: var(--ink); }
 .paper { fill: var(--paper); }
 .glass { fill: var(--bar-glass); }
@@ -21,12 +24,17 @@ nav button.link { color: inherit; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 3rem; padding-block: 1.75rem 2rem; background: var(--ink); color: var(--paper); font-size: 0.95rem; }
 footer p { max-width: 42rem; }
 
+@media (max-width: 1100px) {
+  .wordmark { display: grid; gap: 0; font-size: 1.7rem; }
+  .wordmark small { font-size: 0.85em; margin-top: -0.12em; }
+}
 @media (max-width: 600px) {
   nav { flex-wrap: wrap; align-content: center; row-gap: 0.1rem; }
   /* A row of their own; the header is taller there, see styles.css. */
   .pages { order: 1; flex: 0 0 calc(100% + 0.8rem); justify-content: space-between; gap: 0; margin-inline: -0.4rem; }
   .pages .page { padding-inline: 0.4rem; font-size: 0.95rem; }
-  .brand { gap: 0.35rem; margin-right: 0.25rem; font-size: 1.8rem; }
+  .brand { gap: 0.35rem; margin-right: 0.25rem; }
+  .wordmark { font-size: 1.5rem; }
   .brand svg { height: 36px; }
   .end, .primary { white-space: nowrap; }
   .primary { padding-inline: 0.9rem; }
