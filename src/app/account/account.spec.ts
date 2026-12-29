@@ -54,6 +54,9 @@ describe('signing in', () => {
     const page = await harness.navigateByUrl('/sign-in', SignInComponent);
     await harness.navigateByUrl('/sign-in?mode=signup');
     expect(page.title).toBe('Create your account');
+    harness.detectChanges();
+    expect(harness.routeNativeElement!.querySelector('a[href="/privacy"]')).not.toBeNull();
+    expect(Array.from(harness.routeNativeElement!.querySelectorAll('.providers button')).map(button => button.textContent!.trim())).toEqual(['Continue with Google']);
   });
 
   it('explains a failure and stays quiet when the window was closed', async () => {

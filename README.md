@@ -67,7 +67,7 @@ Accounts and games are forgotten when the emulators stop.
 
 1. Create a [Firebase](https://console.firebase.google.com) project with a web app and put its config in `src/environments/environment.ts`. These values are public by design; `firestore.rules` protects the data.
 2. Put the project's id in `.firebaserc`.
-3. In **Authentication → Sign-in method**, turn on Email/Password, Google and Facebook. In **Settings → Authorized domains**, add the addresses you use, including `localhost`.
+3. In **Authentication → Sign-in method**, turn on Email/Password and Google. In **Settings → Authorized domains**, add the addresses you use, including `localhost`.
 4. Create a **Firestore Database**, then publish the access rules: `firebase deploy --only firestore:rules`
 5. Run `npm start` and open http://localhost:4200.
 

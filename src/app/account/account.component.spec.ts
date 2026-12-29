@@ -68,7 +68,7 @@ describe('AccountComponent', () => {
   });
 
   it('has no password form for people who log in through Google', async () => {
-    const { page } = await open({ hasPassword: false, provider: 'Google' });
+    const { page } = await open({ hasPassword: false });
     expect(page.textContent).toContain('You log in with Google');
     expect(page.querySelector('#current')).toBeNull();
   });

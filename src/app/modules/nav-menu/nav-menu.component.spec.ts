@@ -13,6 +13,7 @@ describe('NavMenuComponent', () => {
     const fixture = TestBed.createComponent(NavMenuComponent);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-chat')).toBeNull();
+    expect(fixture.nativeElement.querySelector('footer a[href="/privacy"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.name')?.getAttribute('href') ?? null).toBe(account ? '/account' : null);
     return fixture.nativeElement.textContent;
   }

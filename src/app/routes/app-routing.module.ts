@@ -74,6 +74,12 @@ const routes: Routes = [
     loadComponent: () => import('../pages/game.component').then(m => m.GameComponent),
     title: 'Game | ChessNotes'
   },
+  {
+    // Open to everyone: people read it before they sign up.
+    path: 'privacy',
+    loadComponent: () => import('../pages/privacy.component').then(m => m.PrivacyComponent),
+    title: 'Privacy | ChessNotes'
+  },
   { path: '**', redirectTo: '/home' }
 ];
 

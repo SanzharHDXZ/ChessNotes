@@ -1,6 +1,6 @@
 import { Injectable, NgZone, signal } from '@angular/core';
 import {
-  AuthProvider, EmailAuthProvider, FacebookAuthProvider, GoogleAuthProvider, User, createUserWithEmailAndPassword, deleteUser,
+  EmailAuthProvider, GoogleAuthProvider, User, createUserWithEmailAndPassword, deleteUser,
   onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup, sendPasswordResetEmail, signInWithEmailAndPassword,
   signInWithPopup, signOut, updatePassword, updateProfile
 } from 'firebase/auth';
@@ -13,10 +13,8 @@ export interface Account {
 
 export interface AccountDetails {
   email: string;
-  /** Without one, the person logs in through another site. */
+  /** Without one, the person logs in with Google. */
   hasPassword: boolean;
-  /** "Google" or "Facebook", if they log in that way. */
-  provider?: string;
   created?: Date;
 }
 
@@ -51,11 +49,7 @@ export class AuthService {
     const provider = new GoogleAuthProvider();
     // Otherwise a browser with one Google account signs in without letting the person choose another.
     provider.setCustomParameters({ prompt: 'select_account' });
-    return this.finish(this.popup(provider));
-  }
-
-  signInWithFacebook(): Promise<void> {
-    return this.finish(this.popup(new FacebookAuthProvider()));
+    return this.finish(signInWithPopup(this.auth, provider));
   }
 
   resetPassword(email: string): Promise<void> {
@@ -68,11 +62,9 @@ export class AuthService {
 
   details(): AccountDetails {
     const { email, providerData, metadata } = this.user();
-    const uses = (id: string) => providerData.some(({ providerId }) => providerId === id);
     return {
       email: email ?? '',
-      hasPassword: uses(EmailAuthProvider.PROVIDER_ID),
-      provider: uses(GoogleAuthProvider.PROVIDER_ID) ? 'Google' : uses(FacebookAuthProvider.PROVIDER_ID) ? 'Facebook' : undefined,
+      hasPassword: providerData.some(({ providerId }) => providerId === EmailAuthProvider.PROVIDER_ID),
       created: metadata.creationTime ? new Date(metadata.creationTime) : undefined
     };
   }
@@ -86,9 +78,9 @@ export class AuthService {
   /** Firebase asks for this again before it changes a password or deletes an account. */
   async confirmIdentity(password: string): Promise<void> {
     const user = this.user();
-    const { email, hasPassword, provider } = this.details();
+    const { email, hasPassword } = this.details();
     if (hasPassword) await reauthenticateWithCredential(user, EmailAuthProvider.credential(email, password));
-    else await reauthenticateWithPopup(user, provider === 'Facebook' ? new FacebookAuthProvider() : new GoogleAuthProvider());
+    else await reauthenticateWithPopup(user, new GoogleAuthProvider());
   }
 
   async changePassword(current: string, next: string): Promise<void> {
@@ -104,10 +96,6 @@ export class AuthService {
   private user(): User {
     if (!this.auth.currentUser) throw new Error('Nobody is signed in');
     return this.auth.currentUser;
-  }
-
-  private popup(provider: AuthProvider) {
-    return signInWithPopup(this.auth, provider);
   }
 
   /** Sets the account at once, so the page opened right after signing in already sees it. */

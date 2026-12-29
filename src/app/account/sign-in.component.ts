@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { authErrorMessage } from './auth-errors';
 import { AuthService } from './auth.service';
 
@@ -11,7 +11,7 @@ type Mode = 'login' | 'signup' | 'reset';
 @Component({
   selector: 'app-sign-in',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './sign-in.component.html',
   styleUrls: ['./sign-in.component.css']
 })
@@ -58,10 +58,6 @@ export class SignInComponent {
 
   google(): Promise<void> {
     return this.enter(() => this.auth.signInWithGoogle());
-  }
-
-  facebook(): Promise<void> {
-    return this.enter(() => this.auth.signInWithFacebook());
   }
 
   private enter(signIn: () => Promise<void>): Promise<void> {

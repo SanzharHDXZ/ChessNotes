@@ -46,7 +46,7 @@ import { ChatComponent } from './chat.component';
     <div class="content"><router-outlet></router-outlet></div>
 
     <footer class="band">
-      <p>ChessNotes is open source under AGPL-3.0. <a href="https://github.com/SanzharHDXZ/ChessNotes" target="_blank" rel="noopener">Source code</a>. Not affiliated with Chess.com or Lichess.</p>
+      <p>ChessNotes is open source under AGPL-3.0. <a href="https://github.com/SanzharHDXZ/ChessNotes" target="_blank" rel="noopener">Source code</a>. Not affiliated with Chess.com or Lichess. <a routerLink="/privacy">Privacy</a></p>
       <p>New positions are played by <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a> by CSSLab, University of Toronto, also under AGPL-3.0. Mistakes are found by <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish</a>, under GPL-3.0.</p>
     </footer>
   `,
