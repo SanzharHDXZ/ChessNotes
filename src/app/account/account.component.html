@@ -1,0 +1,69 @@
+<main>
+  <div class="head band">
+    <h1>Your account</h1>
+    <p class="lead">{{ details.email }}<ng-container *ngIf="details.created"><br>Here since {{ details.created | date: 'd MMMM y' }}</ng-container></p>
+  </div>
+
+  <div class="band body">
+    <section>
+      <h2>Name</h2>
+      <form (ngSubmit)="nameChanged && rename()">
+        <label for="name">Shown in the menu</label>
+        <input id="name" name="name" type="text" required maxlength="50" autocomplete="nickname" [(ngModel)]="name">
+        <button type="submit" class="primary" [disabled]="!nameChanged || !!busy">{{ busy === 'name' ? 'Saving…' : 'Save name' }}</button>
+        <ng-container *ngTemplateOutlet="result; context: { $implicit: 'name' }"></ng-container>
+      </form>
+    </section>
+
+    <section>
+      <h2>Password</h2>
+      <p *ngIf="!details.hasPassword">You log in with {{ details.provider || 'another site' }}, so there is no password here to change.</p>
+      <form *ngIf="details.hasPassword" #form="ngForm" (ngSubmit)="form.valid && changePassword(form)">
+        <label for="current">Current password</label>
+        <input id="current" name="current" required autocomplete="current-password" [type]="showPasswords ? 'text' : 'password'" [(ngModel)]="currentPassword">
+        <label for="new">New password</label>
+        <input id="new" name="new" required minlength="6" autocomplete="new-password" aria-describedby="new-hint" [type]="showPasswords ? 'text' : 'password'" [(ngModel)]="newPassword">
+        <p id="new-hint" class="muted small">At least 6 characters.</p>
+        <label class="check"><input type="checkbox" [ngModelOptions]="{ standalone: true }" [(ngModel)]="showPasswords"> Show passwords</label>
+        <button type="submit" class="primary" [disabled]="!form.valid || !!busy">{{ busy === 'password' ? 'Changing…' : 'Change password' }}</button>
+        <ng-container *ngTemplateOutlet="result; context: { $implicit: 'password' }"></ng-container>
+      </form>
+    </section>
+
+    <section>
+      <h2>Your data</h2>
+      <div>
+        <p *ngIf="opponents && tournaments">{{ count(opponents.length, 'opponent') }}, {{ count(games, 'game') }} and {{ count(tournaments.length, 'tournament') }} saved.</p>
+        <p role="status" class="waiting" *ngIf="busy === 'data'">{{ progress || 'Loading…' }}</p>
+        <p *ngIf="games">You can keep a copy of the games as one PGN file. ChessNotes and other chess programs can open it.</p>
+        <button type="button" *ngIf="games" [disabled]="!!busy" (click)="download()">Download games</button>
+        <ng-container *ngTemplateOutlet="result; context: { $implicit: 'data' }"></ng-container>
+      </div>
+    </section>
+
+    <section>
+      <h2>Delete account</h2>
+      <div>
+        <p>This deletes your account with every opponent, game and tournament in it. It cannot be undone.</p>
+        <button type="button" class="open-delete" *ngIf="!confirmingDelete" [disabled]="!!busy" (click)="confirmingDelete = true">Delete account</button>
+        <form *ngIf="confirmingDelete" (ngSubmit)="remove()">
+          <ng-container *ngIf="details.hasPassword">
+            <label for="delete-password">Enter your password to confirm</label>
+            <input id="delete-password" name="delete-password" type="password" required autocomplete="current-password" [(ngModel)]="deletePassword">
+          </ng-container>
+          <p *ngIf="!details.hasPassword">{{ details.provider || 'Google' }} will ask you to confirm that it is you.</p>
+          <div class="actions">
+            <button type="submit" class="danger" [disabled]="!!busy || (details.hasPassword && !deletePassword)">{{ busy === 'delete' ? 'Deleting…' : 'Delete everything' }}</button>
+            <button type="button" [disabled]="!!busy" (click)="confirmingDelete = false; deletePassword = ''">Keep account</button>
+          </div>
+          <p role="status" class="waiting" *ngIf="busy === 'delete' && progress">{{ progress }}</p>
+          <ng-container *ngTemplateOutlet="result; context: { $implicit: 'delete' }"></ng-container>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <ng-template #result let-section>
+    <p class="notice" *ngIf="outcome?.section === section" [class.error]="outcome!.failed" [attr.role]="outcome!.failed ? 'alert' : 'status'">{{ outcome!.text }}</p>
+  </ng-template>
+</main>

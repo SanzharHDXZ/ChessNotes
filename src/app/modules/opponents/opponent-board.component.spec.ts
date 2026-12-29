@@ -11,7 +11,7 @@ describe('OpponentBoardComponent', () => {
 
   function setUp(botColor: Color, bot = new OpponentBot(new Map(), chess => maia.predict(chess, 1500))) {
     const board = TestBed.createComponent(OpponentBoardComponent).componentInstance;
-    Object.assign(board, { bot, botColor, pauseMs: 0 });
+    Object.assign(board, { bot, botColor, pause: () => 0 });
     const failures: unknown[] = [];
     board.failed.subscribe(error => failures.push(error));
     return { board, failures };
@@ -101,6 +101,22 @@ describe('OpponentBoardComponent', () => {
     await settled(board, Color.Black);
     expect(failures).toEqual([]);
     expect(board.gameHistory).toHaveSize(15);
+    board.ngOnDestroy();
+  });
+
+  it('waits before it shows the move, and says that it is thinking', async () => {
+    const { board } = setUp(Color.White);
+    const pause = jasmine.createSpy().and.returnValue(300);
+    const thinking: boolean[] = [];
+    board.pause = pause;
+    board.thinking.subscribe(value => thinking.push(value));
+    const start = performance.now();
+    board.ngOnInit();
+    await settled(board, Color.White);
+    expect(performance.now() - start).toBeGreaterThanOrEqual(295);
+    expect(pause).toHaveBeenCalledOnceWith(false, 20);
+    await Promise.resolve();
+    expect(thinking).toEqual([true, false]);
     board.ngOnDestroy();
   });
 

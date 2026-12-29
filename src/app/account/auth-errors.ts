@@ -14,16 +14,17 @@ const MESSAGES: Record<string, string> = {
     'This email already has an account. Log in the way you did the first time.',
   'auth/operation-not-allowed': 'This way of signing in is not turned on yet.',
   'auth/configuration-not-found': 'Sign-in is not set up for this site yet.',
+  'auth/user-mismatch': 'This is a different account. Choose the one you are logged in with.',
   'auth/unauthorized-domain': 'Sign-in is not allowed from this address yet.'
 };
 
 /** Closing the window is the person's own choice, not an error. */
 const CANCELLED = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'];
 
-/** Text to show for a failed sign-in, or an empty string when nothing needs saying. */
-export function authErrorMessage(error: unknown): string {
+/** Text to show for a failure, or an empty string when nothing needs saying. */
+export function authErrorMessage(error: unknown, unknownError = 'Could not sign in. Try again in a moment.'): string {
   const code = String((error as { code?: unknown } | null)?.code ?? '');
   if (CANCELLED.includes(code)) return '';
   if (code.startsWith('auth/api-key-not-valid')) return MESSAGES['auth/configuration-not-found'];
-  return MESSAGES[code] ?? 'Could not sign in. Try again in a moment.';
+  return MESSAGES[code] ?? unknownError;
 }

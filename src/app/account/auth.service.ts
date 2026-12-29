@@ -1,13 +1,23 @@
 import { Injectable, NgZone, signal } from '@angular/core';
 import {
-  AuthProvider, FacebookAuthProvider, GoogleAuthProvider, User, createUserWithEmailAndPassword, onAuthStateChanged,
-  sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut
+  AuthProvider, EmailAuthProvider, FacebookAuthProvider, GoogleAuthProvider, User, createUserWithEmailAndPassword, deleteUser,
+  onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup, sendPasswordResetEmail, signInWithEmailAndPassword,
+  signInWithPopup, signOut, updatePassword, updateProfile
 } from 'firebase/auth';
 import { firebaseAuth } from './firebase';
 
 export interface Account {
   id: string;
   name: string;
+}
+
+export interface AccountDetails {
+  email: string;
+  /** Without one, the person logs in through another site. */
+  hasPassword: boolean;
+  /** "Google" or "Facebook", if they log in that way. */
+  provider?: string;
+  created?: Date;
 }
 
 const toAccount = (user: User): Account => ({ id: user.uid, name: user.displayName || user.email?.split('@')[0] || 'Player' });
@@ -54,6 +64,46 @@ export class AuthService {
 
   signOut(): Promise<void> {
     return signOut(this.auth);
+  }
+
+  details(): AccountDetails {
+    const { email, providerData, metadata } = this.user();
+    const uses = (id: string) => providerData.some(({ providerId }) => providerId === id);
+    return {
+      email: email ?? '',
+      hasPassword: uses(EmailAuthProvider.PROVIDER_ID),
+      provider: uses(GoogleAuthProvider.PROVIDER_ID) ? 'Google' : uses(FacebookAuthProvider.PROVIDER_ID) ? 'Facebook' : undefined,
+      created: metadata.creationTime ? new Date(metadata.creationTime) : undefined
+    };
+  }
+
+  async rename(name: string): Promise<void> {
+    const user = this.user();
+    await updateProfile(user, { displayName: name });
+    this.account.set(toAccount(user));
+  }
+
+  /** Firebase asks for this again before it changes a password or deletes an account. */
+  async confirmIdentity(password: string): Promise<void> {
+    const user = this.user();
+    const { email, hasPassword, provider } = this.details();
+    if (hasPassword) await reauthenticateWithCredential(user, EmailAuthProvider.credential(email, password));
+    else await reauthenticateWithPopup(user, provider === 'Facebook' ? new FacebookAuthProvider() : new GoogleAuthProvider());
+  }
+
+  async changePassword(current: string, next: string): Promise<void> {
+    await this.confirmIdentity(current);
+    await updatePassword(this.user(), next);
+  }
+
+  /** Only the sign-in itself; what the person saved must be deleted before, while they still have access to it. */
+  deleteAccount(): Promise<void> {
+    return deleteUser(this.user());
+  }
+
+  private user(): User {
+    if (!this.auth.currentUser) throw new Error('Nobody is signed in');
+    return this.auth.currentUser;
   }
 
   private popup(provider: AuthProvider) {

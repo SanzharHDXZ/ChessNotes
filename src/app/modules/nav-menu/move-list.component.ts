@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, ViewChild } from '@angular/core';
 import { MoveList } from 'src/app/chess-logic/models';
 
 @Component({
@@ -18,10 +18,20 @@ export class MoveListComponent implements OnChanges {
   @Output() public showPreviousPositionEvent = new EventEmitter<number>();
   @ViewChild('list') private list?: ElementRef<HTMLElement>;
 
-  ngOnChanges({ gameHistoryLength }: SimpleChanges): void {
-    if (!gameHistoryLength) return;
+  ngOnChanges(): void {
     // After the new move is drawn.
-    setTimeout(() => this.list?.nativeElement.scrollTo({ top: this.list.nativeElement.scrollHeight }));
+    setTimeout(() => this.showCurrentMove());
+  }
+
+  /** Scrolls the sheet only, never the page. */
+  private showCurrentMove(): void {
+    const list = this.list?.nativeElement;
+    if (!list) return;
+    const row = list.querySelector('.current-move')?.closest('.row')?.getBoundingClientRect();
+    const { top, bottom } = list.getBoundingClientRect();
+    if (!row) list.scrollTop = 0;
+    else if (row.top < top) list.scrollTop -= top - row.top;
+    else if (row.bottom > bottom) list.scrollTop += row.bottom - bottom;
   }
 
   public showPreviousPosition(moveIndex: number): void {

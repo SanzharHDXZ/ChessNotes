@@ -14,6 +14,12 @@ const routes: Routes = [
     title: 'Log in | ChessNotes'
   },
   {
+    path: 'account',
+    canActivate: [signedIn],
+    loadComponent: () => import('../account/account.component').then(m => m.AccountComponent),
+    title: 'Your account | ChessNotes'
+  },
+  {
     path: 'opponents',
     canActivate: [signedIn],
     loadComponent: () => import('../modules/opponents/opponents.component').then(m => m.OpponentsComponent),

@@ -7,21 +7,25 @@ import { PlayerPhotoComponent, chesscomNickname } from './chesscom-photo';
 import { MAX_RATING, MIN_RATING } from './maia.service';
 import { OpponentProfileComponent } from './opponent-profile.component';
 import { OpponentStore, OpponentSummary, StoredGame } from './opponent-store.service';
+import { PastGameComponent } from './past-game.component';
 
 @Component({
   selector: 'app-opponent',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, OpponentProfileComponent, PlayerPhotoComponent],
+  imports: [CommonModule, FormsModule, RouterLink, OpponentProfileComponent, PastGameComponent, PlayerPhotoComponent],
   templateUrl: './opponent.component.html',
   styleUrls: ['./opponent.component.css']
 })
 export class OpponentComponent implements OnInit {
-  readonly gamesShown = 100;
+  readonly gamesStep = 100;
   readonly minRating = MIN_RATING;
   readonly maxRating = MAX_RATING;
 
   opponent: OpponentSummary | null = null;
   games: StoredGame[] = [];
+  gamesShown = this.gamesStep;
+  /** The saved game on the board. */
+  shownGame?: StoredGame;
   nickname?: string;
   notFound = false;
   tab: 'profile' | 'games' = 'profile';
@@ -46,6 +50,7 @@ export class OpponentComponent implements OnInit {
       this.opponent = opponents.find(o => o.id === id) ?? null;
       this.notFound = !this.opponent;
       this.games = games;
+      this.shownGame = games[0];
       this.nickname = chesscomNickname(this.opponent?.aliases ?? [], games);
       const rating = estimateRating(games);
       this.ratingKnown = rating !== undefined;
@@ -54,6 +59,12 @@ export class OpponentComponent implements OnInit {
       console.error('Could not load the opponent', error);
       this.error = 'Could not load this opponent. Check your connection and try again.';
     }
+  }
+
+  showGame(game: StoredGame, board: HTMLElement): void {
+    this.shownGame = game;
+    // On narrow screens the board is above the list and may be out of sight.
+    if (board.getBoundingClientRect().top < 0) board.scrollIntoView();
   }
 
   get canPlay(): boolean {

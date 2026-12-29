@@ -19,20 +19,24 @@ const START: readonly DiagramPiece[] = [0, 1, 6, 7].flatMap(rank => BACK_RANK.ma
 
 const square = (name: string) => ({ file: name.charCodeAt(0) - 97, rank: Number(name[1]) - 1 });
 
-/** Where the pieces stand after moves written as "e2e4". Knows castling, but not en passant or promotion. */
-export function placePieces(moves: readonly string[]): DiagramPiece[] {
-  let pieces = START.map(piece => ({ ...piece }));
+/** Where the pieces stand after moves written as "e2e4" or "e7e8q". A piece keeps its id, so it slides on the board. */
+export function placePieces(moves: readonly string[], start: readonly DiagramPiece[] = START): DiagramPiece[] {
+  let pieces = start.map(piece => ({ ...piece }));
   for (const move of moves) {
     const [from, to] = [square(move.slice(0, 2)), square(move.slice(2, 4))];
     const at = ({ file, rank }: { file: number; rank: number }) => pieces.find(p => p.file === file && p.rank === rank);
     const moving = at(from);
     if (!moving) continue;
-    pieces = pieces.filter(p => p === moving || p.file !== to.file || p.rank !== to.rank);
+    // A pawn that changes files without landing on a piece captures en passant.
+    const enPassant = moving.image.includes('pawn') && from.file !== to.file && !at(to);
+    const taken = at(enPassant ? { file: to.file, rank: from.rank } : to);
+    pieces = pieces.filter(p => p !== taken);
     if (moving.image.includes('king') && Math.abs(to.file - from.file) === 2) {
       const short = to.file > from.file;
       const rook = at({ file: short ? 7 : 0, rank: from.rank });
       if (rook) rook.file = short ? 5 : 3;
     }
+    if (move[4]) moving.image = moving.image.replace('pawn', NAMES[move[4]]);
     Object.assign(moving, to);
   }
   return pieces;
@@ -83,6 +87,8 @@ export function readPosition(fen: string): DiagramPiece[] {
 })
 export class DiagramComponent implements OnChanges {
   @Input() moves: readonly string[] = [];
+  /** Where the moves begin, when it is not the usual starting position. */
+  @Input() start?: string;
   /** A position to show instead of the one after the moves; the last move is still marked. */
   @Input() position?: string;
   @Input() flipped = false;
@@ -91,7 +97,7 @@ export class DiagramComponent implements OnChanges {
   marks: { file: number; rank: number }[] = [];
 
   ngOnChanges(): void {
-    this.pieces = this.position ? readPosition(this.position) : placePieces(this.moves);
+    this.pieces = this.position ? readPosition(this.position) : placePieces(this.moves, this.start ? readPosition(this.start) : undefined);
     const last = this.moves[this.moves.length - 1];
     this.marks = last ? [square(last.slice(0, 2)), square(last.slice(2, 4))] : [];
   }

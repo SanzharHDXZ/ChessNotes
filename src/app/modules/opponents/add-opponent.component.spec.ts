@@ -119,14 +119,14 @@ describe('AddOpponentComponent', () => {
     });
 
     it('downloads as many games, at the speed, as the home page asked', async () => {
-      await open({ site: 'lichess', username: 'zed', speed: 'bullet', limit: '1000' });
-      expect(globalThis.fetch).toHaveBeenCalledOnceWith(jasmine.stringMatching(/max=1000&.*perfType=bullet$/), jasmine.anything());
-      expect([component.speed, component.limit]).toEqual(['bullet', 1000]);
+      await open({ site: 'lichess', username: 'zed', speed: 'bullet', limit: '3000' });
+      expect(globalThis.fetch).toHaveBeenCalledOnceWith(jasmine.stringMatching(/max=3000&.*perfType=bullet$/), jasmine.anything());
+      expect([component.speed, component.limit]).toEqual(['bullet', 3000]);
     });
 
     it('ignores an amount or a speed it does not offer', async () => {
       await open({ site: 'lichess', username: 'zed', speed: 'fast', limit: '99999' });
-      expect([component.speed, component.limit]).toEqual(['blitz-rapid', 200]);
+      expect([component.speed, component.limit]).toEqual(['blitz-rapid', 500]);
     });
 
     it('starts with PGN on its own page', async () => {

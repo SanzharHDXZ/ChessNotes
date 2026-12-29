@@ -81,6 +81,11 @@ export class ChessBoardComponent implements OnInit, OnDestroy {
     this.chessBoardService.chessBoardState$.next(FENConverter.initalPosition);
   }
 
+  /** Squares stay in the page between moves; drawing them all again makes the board blink. */
+  public byPlace(index: number): number {
+    return index;
+  }
+
   public flipBoard(): void {
     this.flipMode = !this.flipMode;
   }

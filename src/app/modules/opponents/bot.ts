@@ -1,7 +1,7 @@
 import { Chess, Move } from 'chess.js';
 import { MoveChances } from './maia.service';
 import { positionKey } from './openings';
-import { ProfileGame } from './profile';
+import { ProfileGame, remembered } from './profile';
 
 /** For each position the opponent has met: how often they played each move. */
 /** For opponents whose games carry no ratings. */
@@ -26,7 +26,7 @@ const MAIA_WEIGHT = 0.25;
 const RAREST_MOVE = 0.02;
 const GAMES_PER_CHUNK = 10;
 
-export async function collectPlayedMoves(games: ProfileGame[]): Promise<PlayedMoves> {
+export const collectPlayedMoves = remembered(async (games: ProfileGame[]): Promise<PlayedMoves> => {
   const played: PlayedMoves = new Map();
   for (let i = 0; i < games.length; i++) {
     if (i % GAMES_PER_CHUNK === 0) await new Promise(resolve => setTimeout(resolve));
@@ -44,7 +44,7 @@ export async function collectPlayedMoves(games: ProfileGame[]): Promise<PlayedMo
     }
   }
   return played;
-}
+});
 
 function withoutRareMoves(chances: MoveChances): MoveChances {
   const best = Math.max(...chances.values());
@@ -73,6 +73,15 @@ export function pickMove(chances: MoveChances, random: number): string {
     if (left < 0) break;
   }
   return last;
+}
+
+/**
+ * How long the bot takes over a move, in milliseconds. Like a person, it answers sooner
+ * when it knows the position or has no choice, and never takes the same time twice.
+ */
+export function thinkingMs(knowsTheMove: boolean, legalMoves: number, random = Math.random()): number {
+  const [least, most] = knowsTheMove || legalMoves === 1 ? [700, 1500] : [1200, 2800];
+  return least + (most - least) * random;
 }
 
 export class OpponentBot {

@@ -1,0 +1,18 @@
+.lead { overflow-wrap: anywhere; }
+section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem clamp(1.5rem, 5vw, 5rem); padding-block: clamp(1.5rem, 3vw, 2.5rem); }
+section + section { border-top: 1px solid var(--rule); }
+section:first-child { padding-top: 0; }
+section > :last-child { max-width: 30rem; }
+
+label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+input + label { margin-top: 1rem; }
+.small { margin-top: 0.35rem; }
+.check { display: flex; align-items: center; gap: 0.6rem; margin: 0.8rem 0 0; font-weight: 400; cursor: pointer; }
+button { margin-top: 1rem; }
+.notice { margin: 1rem 0 0; }
+p + p, p + form { margin-top: 0.8rem; }
+.open-delete { color: var(--red); border-color: var(--red); }
+
+@media (max-width: 700px) {
+  section { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,5 +1,5 @@
 import { Side } from './pgn-import';
-import { ProfileGame, buildProfile, confidence, points } from './profile';
+import { ProfileGame, buildProfile, confidence, points, remembered } from './profile';
 
 const game = (opponentSide: Side, result: string, moves: string, startFen?: string): ProfileGame =>
   ({ opponentSide, result, startFen, moves: moves.replace(/\d+\.+\s*/g, '').trim().split(/\s+/) });
@@ -79,5 +79,14 @@ describe('opponent profile', () => {
     expect(confidence({ count: 7, total: 10 })).toBe('rough');
     expect(confidence({ count: 18, total: 22 })).toBe('solid');
     expect(points({ wins: 2, draws: 1, losses: 1 })).toEqual({ count: 2.5, total: 4 });
+  });
+
+  it('reads the same list of games once, and again after a failure', async () => {
+    const read = jasmine.createSpy().and.returnValues(Promise.reject(new Error('lost')), Promise.resolve(1), Promise.resolve(2));
+    const count = remembered<string[], number>(read);
+    const games = ['e4'];
+    await expectAsync(count(games)).toBeRejected();
+    expect([await count(games), await count(games), await count(['e4'])]).toEqual([1, 1, 2]);
+    expect(read).toHaveBeenCalledTimes(3);
   });
 });

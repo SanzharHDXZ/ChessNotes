@@ -11,7 +11,7 @@ nav { display: flex; align-items: center; gap: 0.25rem; height: var(--header); }
 .page { padding: 0.35rem 0.7rem; font-weight: 600; text-decoration: none; border-radius: 4px; }
 .page:hover { text-decoration: underline; }
 .page.active { background: var(--yellow); color: var(--ink); }
-.name { margin-left: auto; padding: 0 1rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name { margin-left: auto; color: inherit; padding: 0 1rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .end { margin-left: auto; margin-right: 0.25rem; }
 button { white-space: nowrap; }
 nav button.link { color: inherit; }

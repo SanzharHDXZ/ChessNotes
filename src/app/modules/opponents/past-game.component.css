@@ -1,0 +1,20 @@
+:host { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 17rem); gap: 1.25rem; }
+
+/* The whole board and both names fit on the screen. */
+.table { width: 100%; max-width: max(18rem, calc(100vh - 7rem)); justify-self: end; }
+app-diagram { border: 2px solid var(--ink); }
+.player { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; padding: 0.3rem 0; font-variant-numeric: tabular-nums; }
+.name { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.opponent { padding: 0 0.35em; background: var(--pink); }
+
+/* As tall as the board; the moves scroll inside. */
+.side { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; height: 0; min-height: 100%; }
+.about { overflow-wrap: anywhere; }
+app-move-list { flex: 1 1 0; min-height: 0; border: 2px solid var(--ink); }
+
+@media (max-width: 860px) {
+  :host { grid-template-columns: minmax(0, 1fr); }
+  .table { justify-self: center; }
+  .side { height: auto; min-height: 0; }
+  app-move-list { flex: none; height: 17rem; }
+}

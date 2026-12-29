@@ -5,7 +5,7 @@ import { Color, FENChar } from 'src/app/chess-logic/models';
 import { ChessBoardComponent } from '../chess-board/chess-board.component';
 import { ChessBoardService } from '../chess-board/chess-board.service';
 import { MoveListComponent } from '../nav-menu/move-list.component';
-import { BotMove, OpponentBot } from './bot';
+import { BotMove, OpponentBot, thinkingMs } from './bot';
 
 /** The usual board, with the opponent's bot playing one side. */
 @Component({
@@ -20,8 +20,8 @@ export class OpponentBoardComponent extends ChessBoardComponent implements OnIni
   @Input({ required: true }) botColor!: Color;
   /** Moves already on the board when the game starts. */
   @Input() line: readonly string[] = [];
-  /** Pause before each bot move, so replies do not feel instant. */
-  @Input() pauseMs = 600;
+  /** The bot finds a move at once, but shows it only after this time. */
+  pause = thinkingMs;
 
   @Output() thinking = new EventEmitter<boolean>();
   @Output() played = new EventEmitter<BotMove>();
@@ -69,10 +69,11 @@ export class OpponentBoardComponent extends ChessBoardComponent implements OnIni
     if (this.destroyed || this.playerColor !== this.botColor || this.gameOverMessage !== undefined) return;
     this.thinking.emit(true);
     try {
-      const [choice] = await Promise.all([
-        this.bot.choose(this.chessBoard.boardAsFEN),
-        new Promise(resolve => setTimeout(resolve, this.pauseMs))
-      ]);
+      const start = performance.now();
+      const choice = await this.bot.choose(this.chessBoard.boardAsFEN);
+      const legalMoves = [...this.safeSquares.values()].reduce((sum, targets) => sum + targets.length, 0);
+      const left = this.pause(choice.played > 0, legalMoves) - (performance.now() - start);
+      await new Promise(resolve => setTimeout(resolve, left));
       if (this.destroyed) return;
       const { from, to, promotion, color } = choice.move;
       // The player may be looking at an earlier position.

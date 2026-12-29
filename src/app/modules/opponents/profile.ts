@@ -94,6 +94,20 @@ function typical(values: number[]): Typical | undefined {
   return { value: Math.round(value), games: values.length };
 }
 
+/** Reading thousands of games takes seconds, so the result is kept for as long as the list of games is. */
+export function remembered<Games extends object, Result>(read: (games: Games) => Promise<Result>): (games: Games) => Promise<Result> {
+  const known = new WeakMap<Games, Promise<Result>>();
+  return games => {
+    let result = known.get(games);
+    if (!result) {
+      result = read(games);
+      known.set(games, result);
+      result.catch(() => known.delete(games));
+    }
+    return result;
+  };
+}
+
 const emptyScore = (): Score => ({ wins: 0, draws: 0, losses: 0 });
 
 type Outcome = keyof Score | undefined;
@@ -212,7 +226,7 @@ class SideTally {
   }
 }
 
-export async function buildProfile(games: ProfileGame[]): Promise<OpponentProfile> {
+export const buildProfile = remembered(async (games: ProfileGame[]): Promise<OpponentProfile> => {
   const sides = { white: new SideTally('white'), black: new SideTally('black') };
   const castlingMoves: number[] = [];
   const castled = { kingside: 0, queenside: 0 };
@@ -277,4 +291,4 @@ export async function buildProfile(games: ProfileGame[]): Promise<OpponentProfil
     piecesTraded: typical(piecesTraded),
     length: { all: typical(lengths.all), wins: typical(lengths.wins), losses: typical(lengths.losses) }
   };
-}
+});

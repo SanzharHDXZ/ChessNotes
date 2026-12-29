@@ -2,8 +2,8 @@
     <div class="details"><ng-content></ng-content></div>
 
     <div class="chess-board" [ngClass]="{'rotated': flipMode}">
-        <div *ngFor="let row of chessBoardView; let x = index" class="row">
-            <div *ngFor="let piece of row; let y = index" class="square"
+        <div *ngFor="let row of chessBoardView; let x = index; trackBy: byPlace" class="row">
+            <div *ngFor="let piece of row; let y = index; trackBy: byPlace" class="square"
                 [ngClass]="{
                     'dark': isSquareDark(x, y),
                     'light': !isSquareDark(x, y),
@@ -19,7 +19,8 @@
 
                 <div [ngClass]="{'safe-square': isSquareSafeForSelectedPiece(x, y), 'capture': piece}"></div>
 
-                <img *ngIf="piece" [src]="pieceImagePaths[piece]" [alt]="piece" class="piece" draggable="false"
+                <!-- A list of one: a piece that captures gets a new image, so its arrival is animated. -->
+                <img *ngFor="let shown of piece ? [piece] : []" [src]="pieceImagePaths[shown]" [alt]="shown" class="piece" draggable="false" decoding="sync"
                     [ngClass]="{'rotated': flipMode, 'arriving': arrivedFrom(x, y)}"
                     [style.--from]="arrivedFrom(x, y)">
             </div>

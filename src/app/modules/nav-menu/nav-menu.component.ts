@@ -31,7 +31,7 @@ import { ChatComponent } from './chat.component';
             <a class="page" routerLink="/grandmasters" routerLinkActive="active">Grandmasters</a>
           </div>
           <button *ngIf="chatEnabled" type="button" (click)="isChatOpen = !isChatOpen">Chat</button>
-          <span class="name" [title]="person.name">{{ person.name }}</span>
+          <a class="name" routerLink="/account" title="Your account">{{ person.name }}</a>
           <button type="button" class="link" (click)="signOut()">Log out</button>
         </ng-container>
 

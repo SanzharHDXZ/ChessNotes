@@ -53,14 +53,21 @@
       </div>
 
       <app-opponent-profile *ngIf="tab === 'profile'" [games]="games"></app-opponent-profile>
-      <ul *ngIf="tab === 'games'">
-        <li *ngFor="let game of games | slice:0:gamesShown">
-          <span class="names">{{ game.white || 'Unnamed' }} – {{ game.black || 'Unnamed' }}</span>
-          <span class="result">{{ game.result }}</span>
-          <span class="muted date">{{ game.date || 'No date' }}</span>
-        </li>
-        <li class="muted" *ngIf="games.length > gamesShown">and {{ games.length - gamesShown }} more</li>
-      </ul>
+      <div class="games" *ngIf="tab === 'games' && shownGame">
+        <div class="board" #board><app-past-game [game]="shownGame"></app-past-game></div>
+        <div>
+          <ul>
+            <li *ngFor="let game of games | slice:0:gamesShown">
+              <button type="button" class="game" [attr.aria-current]="game === shownGame" (click)="showGame(game, board)">
+                <span class="names">{{ game.white || 'Unnamed' }} – {{ game.black || 'Unnamed' }}</span>
+                <span class="result">{{ game.result }}</span>
+                <span class="muted date">{{ game.date || 'No date' }}</span>
+              </button>
+            </li>
+          </ul>
+          <button type="button" class="more" *ngIf="games.length > gamesShown" (click)="gamesShown = gamesShown + gamesStep">Show more ({{ games.length - gamesShown }} left)</button>
+        </div>
+      </div>
 
       <div class="actions delete">
         <button type="button" class="link" *ngIf="!confirmingDelete" (click)="confirmingDelete = true">Delete opponent</button>

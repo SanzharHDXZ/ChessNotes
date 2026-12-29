@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { OpponentBot, collectPlayedMoves, estimateRating, mixChances, pickMove } from './bot';
+import { OpponentBot, collectPlayedMoves, estimateRating, mixChances, pickMove, thinkingMs } from './bot';
 import { ProfileGame } from './profile';
 
 const game = (opponentSide: 'white' | 'black', moves: string): ProfileGame =>
@@ -46,6 +46,12 @@ describe('opponent bot', () => {
     const played = await collectPlayedMoves(Array.from({ length: 30 }, () => game('black', 'e4 c6')));
     const choice = await new OpponentBot(played, evenly, () => 0.9).choose('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1');
     expect([choice.move.san, choice.played, choice.seen]).toEqual(['c6', 30, 30]);
+  });
+
+  it('takes longer over a position it has not met, unless there is one legal move', () => {
+    expect([0, 1].map(random => thinkingMs(true, 30, random))).toEqual([700, 1500]);
+    expect([0, 1].map(random => thinkingMs(false, 30, random))).toEqual([1200, 2800]);
+    expect(thinkingMs(false, 1, 1)).toBe(1500);
   });
 
   it("estimates the rating from the opponent's side of recent games", () => {
