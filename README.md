@@ -1,89 +1,118 @@
-<p align="center">   <img src="https://github.com/user-attachments/assets/f0e72934-53b6-4df7-8ef1-32d57fe50f21" width="100" height="100"> </p>
+<p align="center"><img src="src/assets/chessnotes-icon.svg" width="96" height="96" alt=""></p>
 
-# ChessNotes
+<h1 align="center">ChessNotes</h1>
 
-[![Star](https://img.shields.io/github/stars/SanzharHDXZ/ChessNotes.svg?logo=github&style=flat-square)](https://github.com/SanzharHDXZ/ChessNotes)&nbsp;
-[![Fork](https://img.shields.io/github/forks/SanzharHDXZ/ChessNotes.svg?logo=github&style=flat-square)](https://github.com/SanzharHDXZ/ChessNotes)&nbsp;
-[![Watch](https://img.shields.io/github/watchers/SanzharHDXZ/ChessNotes.svg?logo=github&style=flat-square)](https://github.com/SanzharHDXZ/ChessNotes)&nbsp;
+<p align="center">
+  Prepare for the person you play next.<br>
+  Load their games, see what they play, then practise against a bot that repeats their opening moves.
+</p>
 
-ChessNotes is a chess training application that enables users to create personalized virtual opponents replicating real players' styles from Chess.com. This tool is designed for tournament preparation, strategic training, and self-improvement by simulating specific opponents' playstyles.
+![The home page of ChessNotes: a board next to a score sheet, with the opponent's own moves marked in pink](.github/images/home.webp)
 
-[Kaggle Notebook: Setting Up Chess.com Bot Agent using Gemini AI](https://www.kaggle.com/code/sanzh08/chess-user-bot-chess-com-gemini-ai-839dff)
+## What it does
 
-## Features
-1. **Personalized AI Opponents** – Train against AI mimicking real Chess.com players.
-2. **Data-Driven Training** – Analyze past games to improve your play.
-3. **Comfortable Interface** – User-friendly design for a smooth experience.
-4. **Your Account** – Sign in with email, Google or Facebook and find your opponents on any device.
+- **Opponent profile.** Enter a Chess.com or Lichess nickname, or load a PGN file. You see the openings they choose, their results and their habits. Each number says how far to trust it: *Solid*, *Rough* or *Few games*.
+- **Prep sheet.** One printable page on one opponent: what to expect, where they do worse, what to play, and the mistakes they repeat, checked by Stockfish.
+- **Practice games.** The bot plays moves from their saved games. When a position is new, Maia-3 picks a move that a person of the rating you set would play.
+- **Past games.** Click any saved game to step through it on a board.
+- **Tournaments.** Keep the players and rounds of an event together and tick off who you are ready for.
+- **Grandmasters.** 20 ready-made bots that open like well-known players, made from public Lichess games.
 
-## Technology Stack
-
-1. **Frontend:** Angular, TypeScript
-2. **Accounts and storage:** Firebase Authentication, Cloud Firestore
-3. **Bot:** Maia-3 with ONNX Runtime Web, chess.js
-4. **Games:** Chess.com and Lichess public APIs
+The bot is not a copy of a person. It repeats the opening moves they have played; the rest of the game is Maia's.
 
 ## Screenshots
 
-<img src="https://github.com/user-attachments/assets/72fe9518-de29-4486-a2b5-04bcef019f0d" width="498" height="280">
-<img src="https://github.com/user-attachments/assets/6caa0dfd-e4e3-412e-a010-cf7fa4f893bb" width="498" height="280">
+| Practice game | Prep sheet |
+| --- | --- |
+| ![A practice game: moves repeated from the opponent's saved games are pink](.github/images/game.webp) | ![A prep sheet with the opponent's usual replies and the openings where they do worse](.github/images/prep-sheet.webp) |
+| **Past games** | **Grandmasters** |
+| ![A saved game on the board, next to the list of games](.github/images/past-games.webp) | ![The list of grandmasters with buttons to play White or Black](.github/images/grandmasters.webp) |
 
----
+Alex Example is not a real person: these are public Lichess games with the names and ratings replaced.
 
-## Installation & Setup
+## How the bot chooses a move
 
-### Clone the Repository
+1. It looks up the position in the opponent's saved games and counts what they played there.
+2. Maia-3 gives every legal move the chance that a person of the chosen rating would play it. Very unlikely moves are left out.
+3. The two are mixed. A move the opponent has played even once counts four times as much as Maia, and more games count for more.
+4. One move is drawn at random by these chances, so the bot varies like a person does.
+
+Maia and Stockfish both run in the visitor's browser. No chess engine runs on a server.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 18 or 20.
+
 ```sh
- git clone https://github.com/SanzharHDXZ/ChessNotes
+git clone https://github.com/SanzharHDXZ/ChessNotes
+cd ChessNotes
+npm install
 ```
 
-### Install Dependencies
+### Without a Firebase project
+
+This uses a pretend Firebase, so accounts and saved games stay on your computer. It needs the [Firebase CLI](https://firebase.google.com/docs/cli) and Java. Run these in two terminals, then open http://localhost:4200:
+
 ```sh
- npm install
+npm run emulators
 ```
 
-### Set Up Firebase
-1. Create a [Firebase](https://console.firebase.google.com) project with a web app and put its config in `src/environments/environment.ts`. These values are public by design.
-2. In **Authentication → Sign-in method**, turn on Email/Password, Google and Facebook. In **Settings → Authorized domains**, add the addresses you use, including `localhost`.
-3. Create a **Firestore Database**, then publish the access rules: `firebase deploy --only firestore:rules`
-
-To try the site without a Firebase project, run these in two terminals. The first one needs the Firebase CLI and Java.
 ```sh
- npm run emulators
- npm run start:emulators
+npm run start:emulators
 ```
 
-### Run the Project
+Accounts and games are forgotten when the emulators stop.
+
+### With your own Firebase project
+
+1. Create a [Firebase](https://console.firebase.google.com) project with a web app and put its config in `src/environments/environment.ts`. These values are public by design; `firestore.rules` protects the data.
+2. Put the project's id in `.firebaserc`.
+3. In **Authentication → Sign-in method**, turn on Email/Password, Google and Facebook. In **Settings → Authorized domains**, add the addresses you use, including `localhost`.
+4. Create a **Firestore Database**, then publish the access rules: `firebase deploy --only firestore:rules`
+5. Run `npm start` and open http://localhost:4200.
+
+### Tests and build
+
 ```sh
- npm start
+npm test
+npm run build
 ```
 
----
+The tests open Chrome.
 
-## Usage
-1. Create an account or log in.
-2. Enter your opponent's Chess.com or Lichess nickname, or add their games from PGN.
-3. Look at their profile, then press **Start game**.
-4. Enjoy the game!
+## Built with
 
-For a full guide, check out the [video tutorial](https://www.youtube.com/watch?v=-IBRAcVGVZY).
+| Part | Tools |
+| --- | --- |
+| Site | Angular 16, TypeScript |
+| Accounts and storage | Firebase Authentication, Cloud Firestore |
+| Bot | [Maia-3](https://github.com/CSSLab/maia3), ONNX Runtime Web |
+| Mistakes on the prep sheet | [Stockfish](https://github.com/nmrugg/stockfish.js) |
+| Rules of chess and PGN | [chess.js](https://github.com/jhlywa/chess.js) |
+| Games | Public APIs of Chess.com and Lichess |
 
----
-
-## Limitations
-- Requires an active internet connection.
-
----
+| Folder | What is in it |
+| --- | --- |
+| `src/app/pages` | Home, game, prep sheet and grandmasters |
+| `src/app/modules/opponents` | Loading games, the profile, the bot and the search for mistakes |
+| `src/app/modules/tournaments` | Tournaments |
+| `src/app/account` | Signing in, the account page and the database |
+| `src/assets` | Maia, Stockfish, the grandmasters' moves, pieces and sounds |
 
 ## License
-ChessNotes is licensed under the [GNU Affero General Public License v3.0](LICENSE).
 
-Games against saved opponents use [Maia-3](https://github.com/CSSLab/maia3) by CSSLab, University of Toronto, also under AGPL-3.0. See [src/assets/maia/README.md](src/assets/maia/README.md) for the exact file and its source.
+ChessNotes is open source under the [GNU Affero General Public License v3.0](LICENSE). If you run a changed version for other people, the license asks you to offer them its source code.
 
-The chess pieces and the icon were drawn for ChessNotes and share its license. The fonts (Sofia Sans, Sofia Sans Extra Condensed, Fira Sans Extra Condensed and Kalam) are under the SIL Open Font License 1.1; the build copies their license texts to `assets/licenses`.
+- **Maia-3** by CSSLab, University of Toronto: AGPL-3.0. [Exact file and source](src/assets/maia/README.md)
+- **Stockfish**: GPL-3.0. [Exact files and source](src/assets/stockfish/README.md)
+- **Grandmasters' moves** come from Lichess games, released under CC0. [How they were made](src/assets/famous/README.md)
+- **Fonts** (Sofia Sans, Sofia Sans Extra Condensed, Fira Sans Extra Condensed and Kalam): SIL Open Font License 1.1. The build copies their license texts to `assets/licenses`.
+- **The chess pieces and the icon** were drawn for ChessNotes and share its license.
 
----
+ChessNotes is not affiliated with Chess.com, Lichess or the players named on the site.
 
 ## Contact
-For questions or contributions, feel free to reach out at **serikkhansanzharkz@gmail.com**.
 
+Found a bug or have an idea? [Open an issue](https://github.com/SanzharHDXZ/ChessNotes/issues) or write to **serikkhansanzharkz@gmail.com**.
+
+There is also a [video tutorial](https://www.youtube.com/watch?v=-IBRAcVGVZY). It shows an earlier version of the site.
