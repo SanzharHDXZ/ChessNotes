@@ -7,6 +7,8 @@
   Load their games, see what they play, then practise against a bot that repeats their opening moves.
 </p>
 
+<p align="center"><b><a href="https://chessnotes-app.pages.dev">Open ChessNotes</a></b></p>
+
 ![The home page of ChessNotes: a board next to a score sheet, with the opponent's own moves marked in pink](.github/images/home.webp)
 
 ## What it does
@@ -86,6 +88,7 @@ The tests open Chrome.
 | --- | --- |
 | Site | Angular 16, TypeScript |
 | Accounts and storage | Firebase Authentication, Cloud Firestore |
+| Hosting | Cloudflare Pages |
 | Bot | [Maia-3](https://github.com/CSSLab/maia3), ONNX Runtime Web |
 | Mistakes on the prep sheet | [Stockfish](https://github.com/nmrugg/stockfish.js) |
 | Rules of chess and PGN | [chess.js](https://github.com/jhlywa/chess.js) |
