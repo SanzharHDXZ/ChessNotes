@@ -16,10 +16,14 @@ describe('Famous players', () => {
     await expectAsync(new FamousMoves().load('nobody')).toBeRejected();
   });
 
-  for (const { id } of FAMOUS_PLAYERS) {
+  it('lists every player once', () => {
+    expect(new Set(FAMOUS_PLAYERS.map(({ id }) => id)).size).toBe(FAMOUS_PLAYERS.length);
+  });
+
+  for (const { id, games } of FAMOUS_PLAYERS) {
     it(`has only legal moves for ${id}, starting from the first one`, async () => {
       const table = await new FamousMoves().load(id);
-      expect(table.size).toBeGreaterThan(5000);
+      expect(table.size).toBeGreaterThan(games * 0.5);
       const positions = [...table];
       // A sample keeps the test fast; the file is sorted, so it covers all kinds of positions.
       for (let i = 0; i < positions.length; i += 40) {
@@ -34,7 +38,9 @@ describe('Famous players', () => {
       const bot = new OpponentBot(table, async chess => new Map(chess.moves().map(san => [san, 1 / chess.moves().length])), () => 0.5);
       const first = await bot.choose(new Chess().fen());
       expect(first.played).toBeGreaterThan(0);
-      expect(first.seen).toBeGreaterThan(1000);
+      // They had White in about half of the games.
+      expect(first.seen).toBeGreaterThan(games * 0.4);
+      expect(first.seen).toBeLessThan(games * 0.6);
     });
   }
 });
