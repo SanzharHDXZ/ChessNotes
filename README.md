@@ -7,7 +7,7 @@
   Load their games, see what they play, then practise against a bot that repeats their opening moves.
 </p>
 
-<p align="center"><b><a href="https://chessnotes-app.pages.dev">Open ChessNotes: REBORN</a></b></p>
+<p align="center"><b><a href="https://chessnotes.org">Open ChessNotes: REBORN</a></b></p>
 
 ![The home page of ChessNotes REBORN: a board next to a score sheet, with the opponent's own moves marked in pink](.github/images/home.webp)
 
